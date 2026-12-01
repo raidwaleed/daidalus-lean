@@ -1,0 +1,40 @@
+Dependency verification: all nine exact manifest pins matched; tracked sources clean.
+
+$ lean --version
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+$ lake --version
+Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
+
+$ bash scripts/check.sh
+Build completed successfully (3147 jobs).
+Daidalus.vertical_WCV_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_WCV_rewrite: [propext, Classical.choice, Quot.sound]
+Daidalus.coalt_entry_exit_def: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_WCV_interval_def: [propext, Classical.choice, Quot.sound]
+Daidalus.EntryExit.nonempty_def: [propext, Classical.choice, Quot.sound]
+Daidalus.EntryExit.nonempty_subint: [propext, Classical.choice, Quot.sound]
+Daidalus.tcpa_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.max_tvar_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.min_tvar_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_tca: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_incl: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_rew: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_eq: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_interval_def: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_interval_eq: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_interval_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa_interval_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_interval_correct_is_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_symmetric: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_inclusion_trans: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_inclusion: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_interval_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_interval_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_detection_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_locally_convex: [propext, Classical.choice, Quot.sound]
+AUDIT PASSED: 295 declarations, 27 mapped source results; only standard foundational axioms.
+
+Negative-control checks at the vertical milestone rejected an added project axiom and an unfinished proof. The same guard remains in the current audit.

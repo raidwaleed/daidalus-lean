@@ -1,0 +1,121 @@
+{
+  "daidalus_commit": "1c7b58e5525d5cca91cbbf4a8b7337a488243769",
+  "snapshots": [
+    {
+      "source": "README.md",
+      "snapshot": "upstream/daidalus/README.md",
+      "sha256": "a06758fa8cb5939c3a269061b27b98306c4807c12227de7fc004769303cc65f7"
+    },
+    {
+      "source": "PVS/README.md",
+      "snapshot": "upstream/daidalus/PVS/README.md",
+      "sha256": "f71d5214b51bfa1a7145947acb47e8a240bd27fa854f7a57c25fe42872af1f1d"
+    },
+    {
+      "source": "PVS/WellClear/timevars.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/timevars.pvs",
+      "sha256": "c3fe88a13e5c899119e6b0c32c3a5532f49a4c0bf9ec63e761a3cf699db9e5ce"
+    },
+    {
+      "source": "PVS/WellClear/vertical_WCV.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/vertical_WCV.pvs",
+      "sha256": "2af518dc2db8f5d78aa6d4e572308de6c75feddb59935a73f720af561cf85ffd"
+    },
+    {
+      "source": "PVS/WellClear/EntryExit_interval.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/EntryExit_interval.pvs",
+      "sha256": "394a3193bab36dd38a938150eea2dff6d8e55e59304d81fde1010e09968b404f"
+    },
+    {
+      "source": "LICENSES/ACCoRD-NOSA.pdf",
+      "snapshot": "LICENSES/ACCoRD-NOSA.pdf",
+      "sha256": "08c29158ad4994eb0e8eb262029d584f304ca2f5756bf8ac9a8259e5724160f8"
+    },
+    {
+      "source": "LICENSES/DAIDALUS-NOSA.pdf",
+      "snapshot": "LICENSES/DAIDALUS-NOSA.pdf",
+      "sha256": "6489ac42ab95f6032d6df3a3c248a67e006cf6102f9509ff9e491a851441a36f"
+    },
+    {
+      "source": "LICENSES/DAIDALUS2-NOSA.pdf",
+      "snapshot": "LICENSES/DAIDALUS2-NOSA.pdf",
+      "sha256": "b831ac8a14dc56e94194e74d85c34fc9682f07fc75756ec640569b01f828bbad"
+    },
+    {
+      "source": "LICENSES/FormalATM-NOSA.pdf",
+      "snapshot": "LICENSES/FormalATM-NOSA.pdf",
+      "sha256": "bf4daa335b4a679e195c6b40993f2207c615f4d7abe1c028a27c1c4247ea5251"
+    },
+    {
+      "source": "PVS/WellClear/horizontal_WCV.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/horizontal_WCV.pvs",
+      "sha256": "decd8236a5db68ebad8b2a7f6819761d718d335e53beed0c21c55dfca34909c7"
+    },
+    {
+      "source": "PVS/WellClear/horizontal_WCV_tcpa.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/horizontal_WCV_tcpa.pvs",
+      "sha256": "6fa798aebfa45fc416734014514cca9e9a8096f265b2282bb3a9296f861d24ab"
+    },
+    {
+      "source": "PVS/WellClear/horizontal_WCV_tcpa0.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/horizontal_WCV_tcpa0.pvs",
+      "sha256": "d67dbfbaa1e7574fa4a1094f7dc9d37b5a786f3caa78e402562f980eadb99cdf"
+    },
+    {
+      "source": "PVS/WellClear/WCV.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/WCV.pvs",
+      "sha256": "7a576fcb83b4fc1ddfd6904869e3d2b8eed7eabc18882e24d0ce88e5fc2a7bef"
+    }
+  ],
+  "reference_pvslib_commit": "d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f",
+  "reference_files": [
+    {
+      "path": "ACCoRD/vertical.pvs",
+      "git_blob": "44763f3f3e1068e14e44b1ac0e4080bd93da903e"
+    },
+    {
+      "path": "ACCoRD/definitions.pvs",
+      "git_blob": "0b47a68f9957ec52d14d732f5713f00cf11fca89"
+    },
+    {
+      "path": "ACCoRD/Lookahead.pvs",
+      "git_blob": "2d1fcb0f7a850f01bc1171214b8d2528d0dec6f5"
+    },
+    {
+      "path": "reals/sign.pvs",
+      "git_blob": "551b2cbeedd1d86e4b3178a6d35b86a0994b6308"
+    },
+    {
+      "path": "vectors/vectors_2D.pvs",
+      "git_blob": "93d6760baa24df556d65e6699d0d723741dcaffb"
+    },
+    {
+      "path": "reals/sq.pvs",
+      "git_blob": "ba12ad06904f11c45bf39c14b1584a0a8d3b4ba1"
+    },
+    {
+      "path": "ACCoRD/horizontal.pvs",
+      "git_blob": "58779db315e0e861b8aab6936188935a8dbe91aa"
+    },
+    {
+      "path": "reals/quadratic_2b.pvs",
+      "git_blob": "9979a5cc30f4e9e6e48139c2253cf220cc103ee3"
+    },
+    {
+      "path": "vectors/det_2D.pvs",
+      "git_blob": "e0a7cd035d94369998075a6f519bb8e1c548876f"
+    },
+    {
+      "path": "reals/sqrt.pvs",
+      "git_blob": "80865dfeee309f14deada7a783b80486080f4292"
+    },
+    {
+      "path": "vectors/vect_3D_2D.pvs",
+      "git_blob": "b760e1a4711a6401435b5395d1e80bb63ec795d2"
+    },
+    {
+      "path": "vectors/vectors_3D.pvs",
+      "git_blob": "d9d1bcaaa81d493f73f69787c9d3f6ad0df46a18"
+    }
+  ]
+}

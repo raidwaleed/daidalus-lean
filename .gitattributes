@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the pinned upstream source snapshots.
+upstream/** -text

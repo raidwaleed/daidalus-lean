@@ -1,0 +1,167 @@
+# PVS-to-Lean correspondence
+
+This is a manual review map. Lean checks the Lean theorem statements and proof terms; it does not certify that the PVS-to-Lean translation is correct.
+
+## Pinned sources
+
+- DAIDALUS: [`nasa/daidalus@1c7b58e5525d5cca91cbbf4a8b7337a488243769`](https://github.com/nasa/daidalus/tree/1c7b58e5525d5cca91cbbf4a8b7337a488243769).
+- Imported definitions inspected at [`nasa/pvslib@d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f`](https://github.com/nasa/pvslib/tree/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f). NASA's DAIDALUS README requests the development PVS library rather than an exact commit; this reference pin identifies the definitions used for this pilot's correspondence review.
+- `upstream_manifest.json` records source snapshot hashes and reference-file blob identifiers.
+
+## Types and conventions
+
+| PVS | Lean representation |
+| --- | --- |
+| `real` | `ℝ` from mathlib. |
+| `TCOA : nnreal` | `VerticalThresholds.time` with `time_nonneg : 0 ≤ time`. |
+| `ZTHR : posreal` | `VerticalThresholds.altitude` with `altitude_pos : 0 < altitude`. |
+| `B : nnreal`, `T > B` | `Lookahead.start`, `.finish`, `.start_nonneg`, and `.valid`. In particular, `.finish > 0` follows. |
+| `Lookahead[B,T]` | A real `r` with `start ≤ r ∧ r ≤ finish`. Nonnegativity follows from `start_nonneg`. PVS's definition also requires `r : nnreal`; this is redundant under these bounds. |
+| `bool`, Boolean equality, `IFF` | `Prop` and logical equivalence `↔`; this is a specification port, not a Boolean evaluator. |
+| `nzreal` parameter `nzvz` | A real velocity with explicit hypothesis `hv : vz ≠ 0`. |
+| Pair subtype `entry < exit` | `coaltEntryExit` returns a real pair; `coalt_entry_exit_lt` supplies the required strict-order proof under `hv`. |
+| `EntryExit` | Record of real endpoints with proofs that both are in the lookahead window. Reversed endpoints encode emptiness. |
+| `EmptyInterval`, `WholeInterval` | Endpoints `(finish,start)` and `(start,finish)`, respectively. |
+
+## Definition correspondence
+
+1. [`timevars.pvs:95`](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/WellClear/timevars.pvs#L95): `tcoa` is `-(sz/vz)` if `sz*vz < 0`, and `-1` otherwise. `timeToCoaltitude` preserves this branch and sentinel exactly.
+2. [`vertical_WCV.pvs`](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/WellClear/vertical_WCV.pvs): `verticalWCV` preserves the disjunction `abs(sz) ≤ ZTHR` or a nonnegative time to coaltitude at most `TCOA`. `verticalWCVAt` substitutes `sz+r*vz`.
+3. [`ACCoRD/vertical.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/ACCoRD/vertical.pvs): `thetaH` preserves `(eps*sign(vz)*height-sz)/vz`. The sign is written explicitly as `if vz < 0 then -1 else 1`, equivalent to PVS [`reals/sign.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/reals/sign.pvs). This preserves NASA's `sign(0)=1`, rather than mathlib's signum convention. The PVS domain excludes zero velocity; corresponding Lean theorems retain that exclusion.
+4. [`ACCoRD/definitions.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/ACCoRD/definitions.pvs): `Entry=-1` and `Exit=1`. `coaltEntryExit` uses these values and the same active height `max ZTHR (abs(vz)*TCOA)` for entry.
+5. `verticalInterval` retains all PVS cases: stationary inside/outside altitude threshold; moving interval wholly before/after lookahead; otherwise clip with `max(B,entry)` and `min(T,exit)`. The rejection comparisons remain strict, so touching intervals produce singletons.
+
+## Named lemma correspondence
+
+| Source file and line | Lean theorem | Assumptions preserved |
+| --- | --- | --- |
+| `vertical_WCV.pvs:59` | `Daidalus.vertical_WCV_symm` | Nonnegative time threshold, positive altitude threshold; arbitrary real altitude and velocity. |
+| `vertical_WCV.pvs:62` | `Daidalus.vertical_WCV_rewrite` | Same threshold assumptions; zero velocity and the `-1` sentinel are included. |
+| `vertical_WCV.pvs:74` | `Daidalus.coalt_entry_exit_def` | Nonzero velocity and an arbitrary real observation time, including negative times. |
+| `vertical_WCV.pvs:87` | `Daidalus.vertical_WCV_interval_def` | Nonnegative window start, strictly later finish, and an observation time in the closed lookahead. |
+| `EntryExit_interval.pvs:68` | `Daidalus.EntryExit.nonempty_def` | Both endpoints lie in the lookahead; the existential witness also lies there. |
+| `EntryExit_interval.pvs:75` | `Daidalus.EntryExit.nonempty_subint` | Both intervals have bounded endpoints; inner interval nonempty and included in outer interval. |
+
+The type-correctness obligation for strict entry/exit order is independently proved as `coalt_entry_exit_lt`. Endpoint membership obligations are proved in the Lean constructors. They are not counted as additional named source lemmas.
+
+`vertical_detection_correct` is a derived Lean corollary, not an additional named PVS lemma port.
+
+The optional PVS `midpoint` constructor is not included in this pilot.
+
+## Horizontal foundation
+
+`Daidalus/Horizontal.lean` covers nine named source lemmas about horizontal time variables and the pointwise TCPA warning predicate. The interval section below covers five further named lemmas. Together with the six vertical/interval lemmas and seven three-dimensional results, the current total is 27 named source results.
+
+### Horizontal types and definitions
+
+- `Vect2` is represented as `Vec2 := ℝ × ℝ`. The inspected [`vectors/vectors_2D.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/vectors/vectors_2D.pvs) defines a two-real-coordinate record, componentwise addition/negation/scalar multiplication, `u*v = u.x*v.x+u.y*v.y`, and `sqv(v)=v*v`. These correspond to pair operations, `dot`, and `sqNorm`. PVS `sq(a)=a*a` corresponds to `a^2` in Lean.
+- Source `horizontal_tca(s,v)=-(s*v)/sqv(v)` is `horizontalTCA`; source `timevars.tcpa` returns this for nonzero velocity and zero otherwise. Lean's `tcpa_eq_horizontalTCA` proves that its totalized formula agrees even at zero velocity. Any source statement requiring nonzero velocity or a nonzero dot product retains that requirement, or derives it from strict convergence.
+- `TimeVar` becomes a `TimeVariable` structure with a function and the source constraint `0 < dot s v → f s v < 0`. `Symmetric` is the same universally quantified symmetry condition as `symmetric?`.
+- `preLe` is exactly the source `pre_le?` condition. `preTimeVariable` and `timeVariableLE` preserve the source's positivity and restricted ordering on those states. The inclusion theorem retains both source pre-time-variable assumptions, although the independent Lean proof only needs one of them.
+- `HorizontalThresholds` retains a nonnegative time threshold and strictly positive distance threshold. `horizontalWCV` preserves the squared-distance disjunction, closest-approach distance condition, and nonnegative bounded time-variable test.
+- `horizontalWCVTCPA` specializes that generic predicate to TCPA. `horizontalWCVTCPA0` is **only** the specialization of `horizontal_WCV_tcpa0` imported by `horizontal_WCV_tcpa.pvs`, where `DMOD=HMD=DTHR`. The general `DMOD≠HMD` detector is not claimed as ported.
+
+### Additional named lemmas
+
+| Source file and line | Lean theorem | Preserved condition |
+| --- | --- | --- |
+| `timevars.pvs:60` | `Daidalus.tcpa_symm` | All real two-dimensional positions and velocities, including zero velocity. |
+| `timevars.pvs:69` | `Daidalus.max_tvar_symm` | Input satisfies the `TimeVar` subtype constraint. |
+| `timevars.pvs:79` | `Daidalus.min_tvar_symm` | Same subtype constraint. |
+| `timevars.pvs:87` | `Daidalus.tau_tca` | Strict convergence `dot s v < 0`, which implies both required nonzero denominators. |
+| `horizontal_WCV.pvs:54` | `Daidalus.horizontal_WCV_symm` | The supplied time variable is symmetric. |
+| `horizontal_WCV.pvs:68` | `Daidalus.horizontal_WCV_incl` | Both pre-time-variable constraints and the source's restricted ordering are retained. |
+| `horizontal_WCV_tcpa.pvs:57` | `Daidalus.horizontal_WCV_tcpa_symm` | Valid TCPA/distance thresholds; all position/velocity pairs. |
+| `horizontal_WCV_tcpa.pvs:80` | `Daidalus.horizontal_WCV_tcpa_rew` | Same thresholds; the rewritten outside-threshold branch requires strict convergence. |
+| `horizontal_WCV_tcpa.pvs:77` | `Daidalus.horizontal_WCV_tcpa_eq` | The imported `tcpa0` specialization uses equal distance and miss-distance thresholds. |
+
+### Subtype judgements, counted separately
+
+| Source judgement | Lean proof location |
+| --- | --- |
+| `timevars.pvs:57`, `tcpa_timevar` | `tcpa_timevar` and `tcpaTimeVariable`. |
+| `timevars.pvs:66`, `max_tvar_timevar` | The `diverging` field of `maxTimeVariable`. |
+| `timevars.pvs:76`, `min_tvar_timevar` | The `diverging` field of `minTimeVariable`. |
+| `horizontal_WCV_tcpa.pvs:51`, `tcpa_timevar` as `pre_timevar?` | `tcpa_pre_timevar`. |
+
+The nonnegativity/zero-characterization of squared norm and the two-dimensional Cauchy–Schwarz inequality are independently proved supporting lemmas. They are not added to the named-source-lemma count.
+
+## Horizontal TCPA interval
+
+`Daidalus/HorizontalInterval.lean` translates the original `horizontal_WCV_tcpa_interval` algorithm, proves every endpoint's lookahead bounds, and proves exact membership for all states and all times in the closed lookahead. All seven named lemmas in `horizontal_WCV_tcpa.pvs` are now covered, together with its `tcpa_timevar` subtype judgement. The general unequal-threshold `horizontal_WCV_tcpa0` development is still outside scope.
+
+### Imported root definitions and domains
+
+- [`vectors/det_2D.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/vectors/det_2D.pvs) defines `det(s,v)=s.x*v.y-s.y*v.x`, preserved as `det`.
+- [`ACCoRD/horizontal.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/ACCoRD/horizontal.pvs) defines `Delta=DTHR^2*sqv(v)-det(s,v)^2`, preserved as `horizontalDelta`.
+- The same theory defines `Theta_D` through [`reals/quadratic_2b.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/reals/quadratic_2b.pvs): `root2b(a,b,c,eps)=(-b+eps*sqrt(b^2-a*c))/a`, with nonzero `a` and nonnegative discriminant. `horizontalDelta_equiv` proves the two discriminant expressions agree; `thetaD` preserves this root formula.
+- PVS [`reals/sqrt.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/reals/sqrt.pvs) takes a nonnegative input and specifies a nonnegative root whose square is the input. `Real.sqrt` supplies that root. Its total extension to negative inputs and Lean's total division are not claimed as PVS behavior outside the source domains. The algorithm proof handles zero velocity before using roots and proves discriminant nonnegativity in all reachable root branches. Only `eps=-1` and `eps=1` are used for entry and exit.
+
+### Algorithm and type correspondence
+
+`horizontalTCPARawInterval` retains the source's branches in order: stationary inside, stationary outside, currently inside, diverging, excessive closest-approach distance, the two negative-discriminant cases, lower endpoint beyond lookahead, and the final clipped interval. `tcpALower` is the source's final `tmin` expression. Empty endpoints remain `(T,0)`; all comparisons deciding whether an intersection is empty remain strict.
+
+`horizontalDelta_nonneg_iff` proves that, at nonzero velocity, the discriminant is nonnegative exactly when closest-approach squared distance is within the threshold. Consequently the negative-discriminant branches cannot be reached after the preceding distance test in this equal-threshold detector. They are preserved in the definition and eliminated by proof, rather than deleted or assumed impossible.
+
+`PositiveHorizon := {T : ℝ // 0 < T}` represents the source's `T : posreal`. `Lookahead.fromZero T` represents `[0,T]`. `horizontal_TCPA_raw_bounds` proves both endpoint subtype obligations; `horizontalTCPAInterval` uses those proofs to construct the `EntryExit` record.
+
+`horizontalTCPA0RawInterval` retains the imported equal-threshold `tcpa0` branches, including the two conditions simultaneously demanding miss distance greater than and at most the same threshold. The equality proof eliminates those contradictory conditions and proves equality of the complete endpoint records. It does not port the general unequal-threshold algorithm.
+
+`HorizontalInterval`, `horizontalIntervalCorrect`, and `horizontalIntervalSound` retain the dependent return type and the universally quantified source predicates. Soundness includes the nonempty-interval condition, warning validity at both endpoints, exclusion outside the interval, and nonemptiness when any warning occurs in the lookahead.
+
+### Additional named lemmas
+
+| Source file and line | Lean theorem | Preserved conditions |
+| --- | --- | --- |
+| `horizontal_WCV_tcpa.pvs:91` | `Daidalus.horizontal_WCV_tcpa_interval_def` | Positive horizon; arbitrary real 2D state; observation time in `[0,T]`; all zero-speed and boundary cases included. |
+| `horizontal_WCV_tcpa.pvs:87` | `Daidalus.horizontal_WCV_tcpa_interval_eq` | Positive horizon and the imported `DMOD=HMD=DTHR` specialization; equality of both bounded endpoints. |
+| `horizontal_WCV_tcpa.pvs:98` | `Daidalus.horizontal_WCV_tcpa_interval_correct` | The exact generic correctness predicate for TCPA and the translated algorithm. |
+| `horizontal_WCV_tcpa.pvs:101` | `Daidalus.horizontal_WCV_tcpa_interval_sound` | The exact generic soundness predicate for TCPA and the translated algorithm. |
+| `horizontal_WCV.pvs:100` | `Daidalus.horizontal_interval_correct_is_sound` | Any valid source time variable and dependent horizontal interval function satisfying correctness. |
+
+The unbounded interval characterization, quadratic/root algebra, endpoint subtype proofs, and `horizontal_detection_correct` existential corollary are supporting Lean results, counted separately from these five named source lemmas.
+
+## Three-dimensional well-clear composition
+
+`Daidalus/WellClear.lean` covers **all seven named results in `WCV.pvs`**, bringing the total to 27. These are generic source theorems, together with separately proved concrete TCPA instances. The interval-soundness theorem retains its weaker soundness-only premise and is not silently specialized to correct horizontal detectors.
+
+### Vector, parameter, and predicate correspondence
+
+The inspected [`vectors/vectors_3D.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/vectors/vectors_3D.pvs) defines `Vect3` as three real coordinates with componentwise addition, negation, and scalar multiplication. [`vectors/vect_3D_2D.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/vectors/vect_3D_2D.pvs) defines `vect2(s)=(s.x,s.y)` and installs the horizontal conversion used by `WCV.pvs`.
+
+Lean uses `Vec3 := Vec2 × ℝ`: `s.1` is the horizontal projection and `s.2` is altitude. The product operations preserve all inspected coordinate formulas. `WellClearThresholds.horizontal` carries `TTHR,DTHR`; `.vertical` carries `TCOA,ZTHR`, with the same nonnegative time and positive distance assumptions. `WCV` is the exact conjunction of the two source predicates.
+
+`WCVSymmetric`, `WCVInclusion`, and `WCVLocallyConvex` preserve the source predicates. Local convexity is written as the same exclusion of three ordered in-window times with warning/nonwarning/warning states. Inclusion retains the source's direction: `tvar2 <= tvar1` on the specified horizontal precondition implies `WCV(tvar1) -> WCV(tvar2)`.
+
+### Interval algorithm and dependent types
+
+`WCVInterval` computes `verticalInterval` and passes it to `assembleWCVInterval`, a factored translation of the original branches:
+
+1. Vertical entry greater than exit returns the original window's empty interval.
+2. Equal vertical endpoints with a horizontal warning at that exact absolute time return a singleton.
+3. Equal vertical endpoints without that warning return an empty interval.
+4. Positive vertical duration runs the supplied horizontal detector over `vexit-ventry`, starting at `vect2(s)+ventry*vect2(v)`, then adds `ventry` to both returned endpoints.
+
+`EntryExit.positiveDuration` proves the supplied horizontal horizon is positive. `EntryExit.shiftInside` proves both shifted endpoints lie in the original `[B,T]` window. If the horizontal detector returns an empty interval, the reversed endpoints are shifted as in the source; they are not replaced by a different canonical empty encoding.
+
+The combined correctness proof uses the source's `horizontal_interval_correct?` premise. The combined soundness proof is independent and uses only `horizontal_interval_sound?`. The generic helper `IntervalSoundFor` expands exactly to the source clauses: valid boundaries when nonempty, no warnings outside the interval, and nonemptiness whenever a warning exists in the lookahead.
+
+### Detector domains and concrete TCPA instance
+
+`WCVDetection` represents `B : nnreal` by `B : ℝ` plus `hB : 0 ≤ B`, and `T : posreal` by `PositiveHorizon`. It preserves all source branches: `B=T` tests the warning predicate at `B`; `B>T` returns false; `B<T` tests nonemptiness of `WCVInterval`. The named source theorem `WCV_detection_correct` retains `B<T` through `Lookahead`. The separate `WCV_detection_all_windows_correct` extends the existence equivalence to singleton and reversed windows and is not counted as another source result.
+
+`WCVTCPA`, `WCVTCPAInterval`, and `WCVTCPADetection` select the previously proved horizontal TCPA algorithm. Their interval correctness, detection correctness, soundness, and local-convexity theorems discharge the generic horizontal premises. Thus the concrete three-dimensional result does not leave horizontal algorithm correctness as an unproved assumption.
+
+### Named source results
+
+| Source file and line | Lean theorem | Preserved assumptions |
+| --- | --- | --- |
+| `WCV.pvs:70` | `Daidalus.WCV_symmetric` | The horizontal time variable is symmetric; all original threshold constraints and arbitrary 3D states. |
+| `WCV.pvs:74` | `Daidalus.WCV_inclusion_trans` | Two successive universally quantified warning inclusions. |
+| `WCV.pvs:80` | `Daidalus.WCV_inclusion` | Both pre-time-variable constraints and the reversed restricted ordering. |
+| `WCV.pvs:97` | `Daidalus.WCV_interval_sound` | Generic horizontal soundness only; `0 ≤ B < T`; arbitrary 3D state. |
+| `WCV.pvs:110` | `Daidalus.WCV_interval_correct` | Generic horizontal correctness; `0 ≤ B < T`; observation time in `[B,T]`. |
+| `WCV.pvs:124` | `Daidalus.WCV_detection_correct` | Generic horizontal correctness and `0 ≤ B < T`; existence quantifies over the same closed lookahead. |
+| `WCV.pvs:130` | `Daidalus.WCV_locally_convex` | Existence of a horizontal interval function satisfying the source correctness predicate. |
+
+The concrete TCPA instances, all-window detection extension, shifted-interval lemmas, and predicate-soundness helper results are additional Lean proofs and are not added to the seven-result source count.
