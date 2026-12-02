@@ -165,3 +165,51 @@ The combined correctness proof uses the source's `horizontal_interval_correct?` 
 | `WCV.pvs:130` | `Daidalus.WCV_locally_convex` | Existence of a horizontal interval function satisfying the source correctness predicate. |
 
 The concrete TCPA instances, all-window detection extension, shifted-interval lemmas, and predicate-soundness helper results are additional Lean proofs and are not added to the seven-result source count.
+
+## Horizontal and 3D modified-tau (`taumod`) well-clear detector
+
+`Daidalus/HorizontalTaumod.lean` and `Daidalus/WellClearTaumod.lean` port NASA DAIDALUS's operational modified-tau (`taumod`) detector (RTCA DO-365 / FAA Detect-and-Avoid standard): all 9 named lemmas and 2 subtype judgements of `horizontal_WCV_taumod.pvs`, all 4 named theorems/lemmas of `WCV_taumod.pvs`, 7 supporting named lemmas from `TCASII/tcas_tau.pvs`, `TCASII/horizontal_RA.pvs`, and `TCASII/tcasra2d.pvs`, and `taumod_le_tcpa` from `WCV_inclusion.pvs` (21 additional named source results, bringing the mapped total from 27 to **48**).
+
+### Definitions and domains
+
+- [`reals/quadratic.pvs`](https://github.com/nasa/pvslib/blob/d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f/reals/quadratic.pvs) defines `discr(a,b,c)=sq(b)-4*a*c` and `root(a,b,c,eps)=(-b+eps*sqrt(discr(a,b,c)))/(2*a)`, preserved as `discr` and `quadRoot`.
+- `norm2 s := Real.sqrt (sqNorm s)` corresponds to `vectors/vectors_2D.norm`.
+- `TCASII/tcas_tau.pvs` defines `tau_mod`, `tau_mod_def` (`(DTHR^2 - sqNorm s) / dot s v`), and `tau_current`, preserved as `tauMod`, `tauModDef`, and `tauCurrent`. All theorems using `tau_mod` or `tau_current` retain `dot s v ≠ 0` or strict convergence `dot s v < 0`.
+- `horizontal_WCV_taumod.pvs:51` defines `taumod(s,v)` as `tau_mod_def(s,v)` when `s*v < 0` and `-1` otherwise; `taumod` preserves this branch and sentinel identically.
+- `horizontalTaumodRawInterval` preserves all five branches of `horizontal_WCV_taumod_interval` in exact source order: stationary inside `(0, T)`, moving inside `(0, min T (thetaD 1))`, `0 ≤ dot s v ∨ discr a b c < 0` returning `(T, 0)`, `0 ≤ horizontalDelta ∧ quadRoot a b c (-1) ≤ T` returning `(max 0 (quadRoot a b c (-1)), min T (thetaD 1))`, and the final `else (T, 0)`. `horizontalTaumodInterval` attaches `horizontal_taumod_raw_bounds` to return `EntryExit (Lookahead.fromZero T)`.
+- `horizontalTaumodIntervalRew` preserves the `RA2D_interval`-based formulation (`horizontal_WCV_taumod_interval_rew`), including the `Delta < 0` horizontal miss-distance filter that distinguishes DAIDALUS `WCV_taumod` from TCAS II `RA2D`.
+
+### Named source results (`taumod` and TCASII support)
+
+| Source file and line | Lean theorem | Preserved assumptions |
+| --- | --- | --- |
+| `TCASII/tcas_tau.pvs:79` | `Daidalus.tau_mod_eq` | Nonzero dot product `dot s v ≠ 0` (which implies `s ≠ 0`). |
+| `TCASII/tcas_tau.pvs:86` | `Daidalus.tau_mod_current` | Nonzero relative dot product `dot (so - si) (vo - vi) ≠ 0`. |
+| `TCASII/tcas_tau.pvs:89` | `Daidalus.tau_mod_tca` | Nonnegative `horizontalDelta` and strict convergence `dot s v < 0`. |
+| `TCASII/tcas_tau.pvs:94` | `Daidalus.tau_mod_Theta_D` | Nonnegative `horizontalDelta`, `dot s v < 0`, `DTHR^2 ≤ sqNorm s`, `v ≠ 0`. |
+| `TCASII/horizontal_RA.pvs:54` | `Daidalus.horizontal_RA_at_rewrite` | Nonnegative time `0 ≤ t`, arbitrary ownship/intruder 2D states. |
+| `TCASII/tcasra2d.pvs:65` | `Daidalus.RA2D_interval_def` | `0 ≤ B ≤ T`, observation time `t ∈ [B, T]`, arbitrary 2D states. |
+| `TCASII/tcasra2d.pvs:70` | `Daidalus.RA2D_entry_le_Theta` | All five source hypotheses retained (`0 < a`, `s·v < 0`, `0 ≤ discr`, `0 ≤ Delta`, `D^2 < sqNorm s`). |
+| `horizontal_WCV_taumod.pvs:62` | `Daidalus.taumod_symm` | Valid thresholds; arbitrary 2D state. |
+| `horizontal_WCV_taumod.pvs:68` | `Daidalus.horizontal_WCV_taumod_symm` | Valid thresholds; arbitrary 2D state. |
+| `horizontal_WCV_taumod.pvs:71` | `Daidalus.horizontal_WCV_taumod_RA` | Arbitrary ownship/intruder 2D states; existential witness `t ≥ 0`. |
+| `horizontal_WCV_taumod.pvs:76` | `Daidalus.horizontal_WCV_taumod_rew` | Valid thresholds; arbitrary 2D state; strict convergence in outside-threshold branch. |
+| `horizontal_WCV_taumod.pvs:90` | `Daidalus.horizontal_WCV_taumod_interval_rew_def` | Positive horizon; observation time `t ∈ [0, T]`. |
+| `horizontal_WCV_taumod.pvs:106` | `Daidalus.horizontal_WCV_taumod_interval_eq` | Positive horizon; exact pair equality of both endpoints across all states. |
+| `horizontal_WCV_taumod.pvs:113` | `Daidalus.horizontal_WCV_taumod_interval_def` | Positive horizon; observation time `t ∈ [0, T]`; all stationary/boundary cases included. |
+| `horizontal_WCV_taumod.pvs:118` | `Daidalus.horizontal_WCV_taumod_interval_correct` | Exact generic correctness predicate for `taumod` and `horizontalTaumodInterval`. |
+| `horizontal_WCV_taumod.pvs:121` | `Daidalus.horizontal_WCV_taumod_interval_sound` | Exact generic soundness predicate for `taumod` and `horizontalTaumodInterval`. |
+| `WCV_inclusion.pvs:48` | `Daidalus.taumod_le_tcpa` | Restricted ordering on `preLe` states. |
+| `WCV_taumod.pvs:56` | `Daidalus.WCV_taumod_symmetric` | 3D symmetry for `WCVTaumod`. |
+| `WCV_taumod.pvs:59` | `Daidalus.WCV_taumod_local_convexity` | 3D local convexity for `WCVTaumod`. |
+| `WCV_taumod.pvs:65` | `Daidalus.WCV_taumod_interval_correct` | 3D exact interval membership over `w : Lookahead` (`0 ≤ B < T`). |
+| `WCV_taumod.pvs:75` | `Daidalus.WCV_taumod_detection_correct` | 3D existential detection equivalence over `w : Lookahead` (`0 ≤ B < T`). |
+
+### Subtype judgements and derived corollaries (counted separately)
+
+| Source judgement / derived theorem | Lean proof location |
+| --- | --- |
+| `horizontal_WCV_taumod.pvs:56`, `taumod_timevar` | `taumod_timevar` and `taumodTimeVariable`. |
+| `horizontal_WCV_taumod.pvs:59`, `taumod_pre_timevar` | `taumod_pre_timevar`. |
+| `WCV_inclusion.pvs:58` (first conjunct), `WCV_inclusion?(tcpa, taumod)` | `WCV_tcpa_taumod_inclusion` (the second conjunct involves `tep`, not yet ported, so this is not counted as the full `WCV_tcpa_inclusion` lemma). |
+| Concrete 3D soundness & all-window detection | `WCV_taumod_interval_sound`, `WCV_taumod_detection_all_windows_correct`, `horizontal_taumod_detection_correct`. |

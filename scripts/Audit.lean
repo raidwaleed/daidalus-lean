@@ -37,7 +37,28 @@ run_cmd do
     `Daidalus.WCV_interval_sound,
     `Daidalus.WCV_interval_correct,
     `Daidalus.WCV_detection_correct,
-    `Daidalus.WCV_locally_convex]
+    `Daidalus.WCV_locally_convex,
+    `Daidalus.tau_mod_eq,
+    `Daidalus.tau_mod_current,
+    `Daidalus.tau_mod_tca,
+    `Daidalus.tau_mod_Theta_D,
+    `Daidalus.horizontal_RA_at_rewrite,
+    `Daidalus.RA2D_interval_def,
+    `Daidalus.RA2D_entry_le_Theta,
+    `Daidalus.taumod_symm,
+    `Daidalus.horizontal_WCV_taumod_symm,
+    `Daidalus.horizontal_WCV_taumod_RA,
+    `Daidalus.horizontal_WCV_taumod_rew,
+    `Daidalus.horizontal_WCV_taumod_interval_rew_def,
+    `Daidalus.horizontal_WCV_taumod_interval_eq,
+    `Daidalus.horizontal_WCV_taumod_interval_def,
+    `Daidalus.horizontal_WCV_taumod_interval_correct,
+    `Daidalus.horizontal_WCV_taumod_interval_sound,
+    `Daidalus.taumod_le_tcpa,
+    `Daidalus.WCV_taumod_symmetric,
+    `Daidalus.WCV_taumod_local_convexity,
+    `Daidalus.WCV_taumod_interval_correct,
+    `Daidalus.WCV_taumod_detection_correct]
   let mut declarations : Nat := 0
   for name in ports do
     unless (← getEnv).contains name do
