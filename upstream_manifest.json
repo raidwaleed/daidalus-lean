@@ -95,6 +95,26 @@
       "source": "PVS/TCASII/tcasra2d.pvs",
       "snapshot": "upstream/daidalus/PVS/TCASII/tcasra2d.pvs",
       "sha256": "aa1ac5cf1f267a9aa0100b7cdb5276f170b48f4e7aefaf0af615181ebee0f11d"
+    },
+    {
+      "source": "PVS/WellClear/horizontal_WCV_tep.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/horizontal_WCV_tep.pvs",
+      "sha256": "340474ba08436fcf2f342ff2b7a7b98510e3286f2ee4a1423a1fc2cbb8ece68c"
+    },
+    {
+      "source": "PVS/WellClear/WCV_tep.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/WCV_tep.pvs",
+      "sha256": "164c8de06323a5a7f02363ca7e5104440d41ebdf4c87bacc42a1765a636d2d2c"
+    },
+    {
+      "source": "PVS/WellClear/horizontal_WCV_tau.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/horizontal_WCV_tau.pvs",
+      "sha256": "c0ef083723f0fbd7aa27c0f792bd11f34266e8cd9e59228087bb6fcf140c5c8a"
+    },
+    {
+      "source": "PVS/WellClear/WCV_tau.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/WCV_tau.pvs",
+      "sha256": "586af5fe0bb7daddec3c9992f31e24e3035046efcce82c159e8715afa6c89359"
     }
   ],
   "reference_pvslib_commit": "d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f",

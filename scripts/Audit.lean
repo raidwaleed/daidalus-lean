@@ -58,7 +58,32 @@ run_cmd do
     `Daidalus.WCV_taumod_symmetric,
     `Daidalus.WCV_taumod_local_convexity,
     `Daidalus.WCV_taumod_interval_correct,
-    `Daidalus.WCV_taumod_detection_correct]
+    `Daidalus.WCV_taumod_detection_correct,
+    `Daidalus.pre_Delta_ge_0,
+    `Daidalus.tep_symm,
+    `Daidalus.horizontal_WCV_tep_symm,
+    `Daidalus.horizontal_WCV_tep_eq,
+    `Daidalus.horizontal_WCV_tep_rew,
+    `Daidalus.horizontal_WCV_tep_interval_def,
+    `Daidalus.horizontal_WCV_tep_interval_correct,
+    `Daidalus.horizontal_WCV_tep_interval_sound,
+    `Daidalus.WCV_tep_symmetric,
+    `Daidalus.WCV_tep_local_convexity,
+    `Daidalus.WCV_tep_interval_correct,
+    `Daidalus.WCV_tep_detection_correct,
+    `Daidalus.safe_tau_symm,
+    `Daidalus.horizontal_WCV_tau_symm,
+    `Daidalus.horizontal_WCV_tau_rew,
+    `Daidalus.horizontal_WCV_tau_interval_sound,
+    `Daidalus.WCV_tau_symmetric,
+    `Daidalus.WCV_tau_non_symmetric,
+    `Daidalus.WCV_tau_interval_sound,
+    `Daidalus.WCV_tau_detection_correct,
+    `Daidalus.tcpa_le_tau,
+    `Daidalus.tep_le_taumod,
+    `Daidalus.WCV_taumod_inclusion,
+    `Daidalus.WCV_tcpa_inclusion,
+    `Daidalus.WCV_tau_inclusion]
   let mut declarations : Nat := 0
   for name in ports do
     unless (← getEnv).contains name do

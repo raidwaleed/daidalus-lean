@@ -213,3 +213,55 @@ The concrete TCPA instances, all-window detection extension, shifted-interval le
 | `horizontal_WCV_taumod.pvs:59`, `taumod_pre_timevar` | `taumod_pre_timevar`. |
 | `WCV_inclusion.pvs:58` (first conjunct), `WCV_inclusion?(tcpa, taumod)` | `WCV_tcpa_taumod_inclusion` (the second conjunct involves `tep`, not yet ported, so this is not counted as the full `WCV_tcpa_inclusion` lemma). |
 | Concrete 3D soundness & all-window detection | `WCV_taumod_interval_sound`, `WCV_taumod_detection_all_windows_correct`, `horizontal_taumod_detection_correct`. |
+
+## Time-to-entry-point (`tep`), range/range-rate (`safe_tau`), and full four-detector inclusion lattice
+
+`Daidalus/HorizontalTep.lean`, `Daidalus/WellClearTep.lean`, `Daidalus/HorizontalTau.lean`, `Daidalus/WellClearTau.lean`, and `Daidalus/WellClearInclusion.lean` complete all four NASA DAIDALUS WellClear detectors (`safe_tau`, `tcpa`, `taumod`, `tep`) and all six named results of `WCV_inclusion.pvs`, adding **25** named source results (bringing the mapped total from 48 to **73**, plus four additional PVS subtype judgements for a total of 10).
+
+### Definitions, soundness-only `safe_tau`, and universal non-convexity
+
+- `horizontal_WCV_tep.pvs:56` defines `tep(s,v)` as `Theta_D[DTHR](s,v,-1)` when `s*v < 0 ∧ Delta[DTHR](s,v) ≥ 0` and `-1` otherwise; `tep` preserves this branch and sentinel identically. `horizontalTepRawInterval` preserves all five branches of `horizontal_WCV_tep_interval`.
+- `horizontal_WCV_tau.pvs:52` defines `safe_tau(s,v)` as `tau(s,v)` when `s*v < 0` and `-1` otherwise; `safeTau` preserves this identically. `horizontalTauRawInterval` preserves all branches of `horizontal_WCV_tau_interval`, including its four-way combination of the quadratic `tau`-interval `[tauin, tauout]` and the proximity interval `[Din, Dout]`.
+- Unlike `tcpa`, `taumod`, and `tep`, `WCV_tau` is **not locally convex** whenever `0 < p.horizontal.time`. `WCV_tau_not_locally_convex` proves this universally for every `TAU > 0` and `DTHR > 0` using an exact rational encounter (`d = (24/25) D`, `α = (1/3) TAU`, `V = d / α`, with warning/non-warning/warning at `t₁ = α`, `t₂ = (5/3) α`, `t₃ = 2 α`). NASA's `WCV_tau_non_symmetric` (`DTHR = 1 nmi = 1852 m`, `TAU = 30 s`) follows as a one-line corollary; NASA's three hardcoded trigonometric counterexample helper lemmas (`WCV_tau_cex_91`, `WCV_tau_cex_98`, `WCV_tau_cex_105`) are superseded by this stronger parametric proof and are not counted as ported results.
+- `WCV_tau_interval_sound` exercises the weaker soundness-only 3D composition theorem `WCV_interval_sound`, and `WCV_tau_detection_correct` proves exact existential 3D detection directly from `IntervalSoundFor.nonempty_iff` without assuming local convexity or horizontal interval correctness.
+
+### Named source results (`tep`, `safe_tau`, and `WCV_inclusion.pvs`)
+
+| Source file and line | Lean theorem | Preserved assumptions |
+| --- | --- | --- |
+| `horizontal_WCV_tep.pvs:64` | `Daidalus.pre_Delta_ge_0` | `preLe p s v` implies `0 ≤ horizontalDelta p s v`. |
+| `horizontal_WCV_tep.pvs:70` | `Daidalus.tep_symm` | Valid thresholds; arbitrary 2D state. |
+| `horizontal_WCV_tep.pvs:76` | `Daidalus.horizontal_WCV_tep_symm` | Valid thresholds; arbitrary 2D state. |
+| `horizontal_WCV_tep.pvs:87` | `Daidalus.horizontal_WCV_tep_eq` | Equivalence with `horizontalWCVTepDef`. |
+| `horizontal_WCV_tep.pvs:90` | `Daidalus.horizontal_WCV_tep_rew` | Strict convergence outside `DTHR`. |
+| `horizontal_WCV_tep.pvs:107` | `Daidalus.horizontal_WCV_tep_interval_def` | Positive horizon; observation time `t ∈ [0, T]`. |
+| `horizontal_WCV_tep.pvs:114` | `Daidalus.horizontal_WCV_tep_interval_correct` | Generic horizontal interval correctness for `tep`. |
+| `horizontal_WCV_tep.pvs:117` | `Daidalus.horizontal_WCV_tep_interval_sound` | Generic horizontal interval soundness for `tep`. |
+| `WCV_tep.pvs:56` | `Daidalus.WCV_tep_symmetric` | 3D symmetry for `WCVTep`. |
+| `WCV_tep.pvs:59` | `Daidalus.WCV_tep_local_convexity` | 3D local convexity for `WCVTep`. |
+| `WCV_tep.pvs:65` | `Daidalus.WCV_tep_interval_correct` | 3D exact interval membership over `w : Lookahead`. |
+| `WCV_tep.pvs:75` | `Daidalus.WCV_tep_detection_correct` | 3D existential detection equivalence over `w : Lookahead`. |
+| `horizontal_WCV_tau.pvs:63` | `Daidalus.safe_tau_symm` | Arbitrary 2D state. |
+| `horizontal_WCV_tau.pvs:69` | `Daidalus.horizontal_WCV_tau_symm` | Valid thresholds; arbitrary 2D state. |
+| `horizontal_WCV_tau.pvs:72` | `Daidalus.horizontal_WCV_tau_rew` | Strict convergence outside `DTHR`. |
+| `horizontal_WCV_tau.pvs:99` | `Daidalus.horizontal_WCV_tau_interval_sound` | Soundness-only horizontal interval guarantee for `safe_tau`. |
+| `WCV_tau.pvs:56` | `Daidalus.WCV_tau_symmetric` | 3D symmetry for `WCVTau`. |
+| `WCV_tau.pvs:91` | `Daidalus.WCV_tau_non_symmetric` | Non-convexity of `WCVTau` at `DTHR = 1852`, `TAU = 30` (via universal `WCV_tau_not_locally_convex`). |
+| `WCV_tau.pvs:99` | `Daidalus.WCV_tau_interval_sound` | 3D soundness-only interval guarantee over `w : Lookahead`. |
+| `WCV_tau.pvs:116` | `Daidalus.WCV_tau_detection_correct` | 3D exact existential detection over `w : Lookahead`, proved from soundness alone. |
+| `WCV_inclusion.pvs:45` | `Daidalus.tcpa_le_tau` | `tcpa ≤ safe_tau` on `preLe` states. |
+| `WCV_inclusion.pvs:51` | `Daidalus.tep_le_taumod` | `tep ≤ taumod` on `preLe` states. |
+| `WCV_inclusion.pvs:54` | `Daidalus.WCV_taumod_inclusion` | `WCV_taumod ⊆ WCV_tep`. |
+| `WCV_inclusion.pvs:57` | `Daidalus.WCV_tcpa_inclusion` | `WCV_tcpa ⊆ WCV_taumod` and `WCV_tcpa ⊆ WCV_tep`. |
+| `WCV_inclusion.pvs:61` | `Daidalus.WCV_tau_inclusion` | `WCV_tau ⊆ WCV_tcpa`, `WCV_tau ⊆ WCV_taumod`, and `WCV_tau ⊆ WCV_tep`. |
+
+### Additional subtype judgements and derived results (counted separately)
+
+| Source judgement / derived theorem | Lean proof location |
+| --- | --- |
+| `horizontal_WCV_tep.pvs:61`, `tep_timevar` | `tep_timevar` and `tepTimeVariable`. |
+| `horizontal_WCV_tep.pvs:67`, `tep_pre_timevar` | `tep_pre_timevar`. |
+| `horizontal_WCV_tau.pvs:57`, `safe_tau_timevar` | `safe_tau_timevar` and `safeTauTimeVariable`. |
+| `horizontal_WCV_tau.pvs:60`, `safe_tau_pre_timevar` | `safe_tau_pre_timevar`. |
+| Universal `WCV_tau` non-convexity (`∀ TAU > 0`) | `WCV_tau_not_locally_convex`. |
+| Soundness-to-detection lemma & all-window extensions | `IntervalSoundFor.nonempty_iff`, `WCV_tep_interval_sound`, `WCV_tep_detection_all_windows_correct`, `WCV_tau_detection_all_windows_correct`. |

@@ -7,7 +7,7 @@ $ lake --version
 Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
 
 $ bash scripts/check.sh
-Build completed successfully (3155 jobs).
+Build completed successfully (3167 jobs).
 Daidalus.vertical_WCV_symm: [propext, Classical.choice, Quot.sound]
 Daidalus.vertical_WCV_rewrite: [propext, Classical.choice, Quot.sound]
 Daidalus.coalt_entry_exit_def: [propext, Classical.choice, Quot.sound]
@@ -56,6 +56,31 @@ Daidalus.WCV_taumod_symmetric: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_taumod_local_convexity: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_taumod_interval_correct: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_taumod_detection_correct: [propext, Classical.choice, Quot.sound]
-AUDIT PASSED: 373 declarations, 48 mapped source results; only standard foundational axioms.
+Daidalus.pre_Delta_ge_0: [propext, Classical.choice, Quot.sound]
+Daidalus.tep_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_eq: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_rew: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_interval_def: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_interval_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tep_interval_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tep_symmetric: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tep_local_convexity: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tep_interval_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tep_detection_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.safe_tau_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tau_symm: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tau_rew: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tau_interval_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tau_symmetric: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tau_non_symmetric: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tau_interval_sound: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tau_detection_correct: [propext, Classical.choice, Quot.sound]
+Daidalus.tcpa_le_tau: [propext, Classical.choice, Quot.sound]
+Daidalus.tep_le_taumod: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_taumod_inclusion: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tcpa_inclusion: [propext, Classical.choice, Quot.sound]
+Daidalus.WCV_tau_inclusion: [propext, Classical.choice, Quot.sound]
+AUDIT PASSED: 459 declarations, 73 mapped source results; only standard foundational axioms.
 
 Negative-control checks at the vertical milestone rejected an added project axiom and an unfinished proof. The same guard remains in the current audit.

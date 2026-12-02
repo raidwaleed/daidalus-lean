@@ -2,9 +2,9 @@
 
 [![Lean proof checks](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml)
 
-An independent, real-valued Lean 4 pilot based on NASA's DAIDALUS PVS specification. It currently ports **48 named source results** (lemmas and theorems): six in the vertical/interval theories, fourteen horizontal TCPA/foundation results, seven in the generic three-dimensional `WCV.pvs` theory, nine in `horizontal_WCV_taumod.pvs`, four in `WCV_taumod.pvs`, seven supporting TCAS II results (`tcas_tau.pvs`, `horizontal_RA.pvs`, `tcasra2d.pvs`), and `taumod_le_tcpa` from `WCV_inclusion.pvs`. Six additional PVS subtype judgements are preserved in Lean proofs and constructors, separately from the result count.
+An independent, real-valued Lean 4 pilot based on NASA's DAIDALUS PVS specification. It currently ports **73 named source results** (lemmas and theorems) covering **all four WellClear detectors** (`safe_tau`, `tcpa`, `taumod`, and `tep`) and the complete four-detector inclusion lattice (`WCV_tau ⊆ WCV_tcpa ⊆ WCV_taumod ⊆ WCV_tep`): six in the vertical/interval theories, fourteen horizontal TCPA/foundation results, seven in generic 3D `WCV.pvs`, nine in `horizontal_WCV_taumod.pvs`, four in `WCV_taumod.pvs`, seven supporting TCAS II results (`tcas_tau.pvs`, `horizontal_RA.pvs`, `tcasra2d.pvs`), eight in `horizontal_WCV_tep.pvs`, four in `WCV_tep.pvs`, four in `horizontal_WCV_tau.pvs`, four in `WCV_tau.pvs`, and all six in `WCV_inclusion.pvs`. Ten additional PVS subtype judgements are preserved in Lean proofs and constructors, separately from the result count.
 
-Both the **three-dimensional TCPA detector** and the operational **three-dimensional modified-tau (`taumod`) detector** (RTCA DO-365 / FAA Detect-and-Avoid standard) now have interval-correctness, interval-soundness, detection-correctness, symmetry, and local-convexity proofs, plus the `WCV_tcpa → WCV_taumod` inclusion theorem. The composition preserves NASA's vertical-first algorithm, including empty/singleton intervals and the shifted horizontal time frame. Generic correctness and soundness theorems retain their original assumptions; the concrete TCPA and `taumod` instances discharge those assumptions using their verified horizontal algorithms.
+All three locally convex detectors — **TCPA**, operational **modified-tau (`taumod`)** (RTCA DO-365 / FAA Detect-and-Avoid standard), and **time-to-entry-point (`tep`)** — have complete 2D and 3D interval-correctness, interval-soundness, detection-correctness, symmetry, and local-convexity proofs. The fourth detector, **range/range-rate (`safe_tau`)**, is proved **not locally convex for every `TAU > 0`** (strengthening NASA's hardcoded `DTHR = 1 nmi, TAU = 30` counterexample), yet still achieves 2D/3D interval soundness (`WCV_tau_interval_sound`) and exact 3D existential detection (`WCV_tau_detection_correct`) from soundness alone. All six theorems of `WCV_inclusion.pvs` establish the complete 3D inclusion lattice `WCV_tau ⊆ WCV_tcpa ⊆ WCV_taumod ⊆ WCV_tep`.
 
 This is a first component of a possible DAIDALUS port. It has no NASA endorsement or affiliation.
 
@@ -60,8 +60,33 @@ This is a first component of a possible DAIDALUS port. It has no NASA endorsemen
 | `WCV_taumod_local_convexity` | `Daidalus.WCV_taumod_local_convexity` | Three-dimensional `WCV_taumod` is locally convex along constant-velocity encounters. |
 | `WCV_taumod_interval_correct` | `Daidalus.WCV_taumod_interval_correct` | Three-dimensional `WCV_taumod_interval` contains exactly all simultaneous `taumod` warning times in `[B, T]`. |
 | `WCV_taumod_detection_correct` | `Daidalus.WCV_taumod_detection_correct` | Three-dimensional `WCV_taumod_detection` holds iff a simultaneous `taumod` warning occurs in `[B, T]`. |
+| `pre_Delta_ge_0` | `Daidalus.pre_Delta_ge_0` | Every `pre_le?` state has nonnegative horizontal discriminant `Delta`. |
+| `tep_symm` | `Daidalus.tep_symm` | Time to entry point is preserved when exchanging aircraft. |
+| `horizontal_WCV_tep_symm` | `Daidalus.horizontal_WCV_tep_symm` | The horizontal `tep` warning condition is symmetric. |
+| `horizontal_WCV_tep_eq` | `Daidalus.horizontal_WCV_tep_eq` | Horizontal `tep` agrees with `horizontal_WCV_tep_def`. |
+| `horizontal_WCV_tep_rew` | `Daidalus.horizontal_WCV_tep_rew` | Outside `DTHR`, horizontal `tep` requires strict convergence, close enough miss distance, and `Theta_D(-1) ≤ TEP`. |
+| `horizontal_WCV_tep_interval_def` | `Daidalus.horizontal_WCV_tep_interval_def` | `horizontal_WCV_tep_interval` returns exactly all horizontal `tep` warning times in `[0, T]`. |
+| `horizontal_WCV_tep_interval_correct` | `Daidalus.horizontal_WCV_tep_interval_correct` | `horizontalTepInterval` satisfies generic horizontal interval correctness. |
+| `horizontal_WCV_tep_interval_sound` | `Daidalus.horizontal_WCV_tep_interval_sound` | `horizontalTepInterval` satisfies generic horizontal interval soundness. |
+| `WCV_tep_symmetric` | `Daidalus.WCV_tep_symmetric` | Three-dimensional `WCV_tep` is symmetric under aircraft exchange. |
+| `WCV_tep_local_convexity` | `Daidalus.WCV_tep_local_convexity` | Three-dimensional `WCV_tep` is locally convex along constant-velocity encounters. |
+| `WCV_tep_interval_correct` | `Daidalus.WCV_tep_interval_correct` | Three-dimensional `WCV_tep_interval` contains exactly all simultaneous `tep` warning times in `[B, T]`. |
+| `WCV_tep_detection_correct` | `Daidalus.WCV_tep_detection_correct` | Three-dimensional `WCV_tep_detection` holds iff a simultaneous `tep` warning occurs in `[B, T]`. |
+| `safe_tau_symm` | `Daidalus.safe_tau_symm` | `safe_tau` is preserved when exchanging aircraft. |
+| `horizontal_WCV_tau_symm` | `Daidalus.horizontal_WCV_tau_symm` | The horizontal `safe_tau` warning condition is symmetric. |
+| `horizontal_WCV_tau_rew` | `Daidalus.horizontal_WCV_tau_rew` | Outside `DTHR`, horizontal `safe_tau` requires strict convergence, close enough miss distance, and `tau ≤ TAU`. |
+| `horizontal_WCV_tau_interval_sound` | `Daidalus.horizontal_WCV_tau_interval_sound` | `horizontalTauInterval` satisfies NASA's soundness-only horizontal interval predicate. |
+| `WCV_tau_symmetric` | `Daidalus.WCV_tau_symmetric` | Three-dimensional `WCV_tau` is symmetric under aircraft exchange. |
+| `WCV_tau_non_symmetric` | `Daidalus.WCV_tau_non_symmetric` | Three-dimensional `WCV_tau` is not locally convex at `DTHR = 1 nmi, TAU = 30` (derived from universal `WCV_tau_not_locally_convex` for all `TAU > 0`). |
+| `WCV_tau_interval_sound` | `Daidalus.WCV_tau_interval_sound` | Three-dimensional `WCV_tau_interval` satisfies NASA's soundness-only interval predicate. |
+| `WCV_tau_detection_correct` | `Daidalus.WCV_tau_detection_correct` | Three-dimensional `WCV_tau_detection` is still exact for existential detection, proved from soundness alone. |
+| `tcpa_le_tau` | `Daidalus.tcpa_le_tau` | On `pre_le?` states, `tcpa ≤ safe_tau`. |
+| `tep_le_taumod` | `Daidalus.tep_le_taumod` | On `pre_le?` states, `tep ≤ taumod`. |
+| `WCV_taumod_inclusion` | `Daidalus.WCV_taumod_inclusion` | Three-dimensional inclusion `WCV_taumod ⊆ WCV_tep`. |
+| `WCV_tcpa_inclusion` | `Daidalus.WCV_tcpa_inclusion` | Three-dimensional inclusions `WCV_tcpa ⊆ WCV_taumod` and `WCV_tcpa ⊆ WCV_tep`. |
+| `WCV_tau_inclusion` | `Daidalus.WCV_tau_inclusion` | Three-dimensional inclusions `WCV_tau ⊆ WCV_tcpa`, `WCV_tau ⊆ WCV_taumod`, and `WCV_tau ⊆ WCV_tep`. |
 
-Additional Lean results prove quadratic/root identities (including `discr(a,b,c) = 4*Delta + TAUMOD^2*sqNorm(v)^2`), endpoint bounds, and the time-shift identities used in composition. Concrete TCPA and `taumod` instances (`WCV_TCPA_*`, `WCV_taumod_interval_sound`, `WCV_taumod_detection_all_windows_correct`, and `WCV_tcpa_taumod_inclusion`) discharge the generic three-dimensional assumptions. These derived instances and extensions are not counted as extra source results.
+Additional Lean results prove quadratic/root identities (including `discr(a,b,c) = 4*Delta + TAUMOD^2*sqNorm(v)^2`), universal `WCV_tau` non-convexity (`WCV_tau_not_locally_convex` for every `TAU > 0`), `IntervalSoundFor.nonempty_iff`, endpoint bounds, and all-window detection extensions. These derived instances and extensions are not counted as extra source results.
 
 ## Build and check
 
@@ -72,7 +97,7 @@ lake exe cache get
 bash scripts/check.sh
 ```
 
-`check.sh` builds the proofs and 154 concrete regression examples (24 vertical, 25 horizontal predicate, 26 horizontal TCPA interval, 29 horizontal `taumod`, 33 three-dimensional TCPA, 17 three-dimensional `taumod`), treating warnings as errors. It then audits every exported `Daidalus` declaration for transitive axiom dependencies. Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are permitted. All 48 mapped source results are checked explicitly for presence.
+`check.sh` builds the proofs and 189 concrete regression examples (24 vertical, 25 horizontal predicate, 26 horizontal TCPA interval, 29 horizontal `taumod`, 33 three-dimensional TCPA, 17 three-dimensional `taumod`, and 35 `tep`/`safe_tau`/inclusion-lattice examples), treating warnings as errors. It then audits every exported `Daidalus` declaration for transitive axiom dependencies. Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are permitted. All 73 mapped source results are checked explicitly for presence.
 
 The current build passes. Both an intentionally added axiom and an unfinished proof were rejected by negative-control checks. See [VALIDATION.md](VALIDATION.md) and [VALIDATION.txt](VALIDATION.txt).
 
@@ -82,12 +107,12 @@ The current build passes. Both an intentionally added axiom and an unfinished pr
 
 The source is pinned to NASA DAIDALUS commit [`1c7b58e5525d5cca91cbbf4a8b7337a488243769`](https://github.com/nasa/daidalus/tree/1c7b58e5525d5cca91cbbf4a8b7337a488243769). Read [SOURCE_MAP.md](SOURCE_MAP.md) for the precise statement and type correspondence. Original PVS snapshots and notices are included under `upstream/`; the upstream agreement PDFs are preserved under `LICENSES/`.
 
-NASA's [PVS README](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/README.md) reports 991 proofs/formulas across TCASII, WellClear, and DAIDALUS. That is upstream metadata: this pilot does not rerun PVS, and 48 named source results are not a measured percentage of the entire development, which also includes type-correctness obligations.
+NASA's [PVS README](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/README.md) reports 991 proofs/formulas across TCASII, WellClear, and DAIDALUS. That is upstream metadata: this pilot does not rerun PVS, and 73 named source results are not a measured percentage of the entire development, which also includes type-correctness obligations.
 
 ## Scope
 
 - All mathematics here uses exact real numbers. The definitions are noncomputable specifications; this does not verify Java/C++ floating-point code or supply executable flight software.
-- The vertical interval, horizontal TCPA and `taumod` intervals, generic three-dimensional composition, and concrete three-dimensional TCPA and `taumod` detectors are proved. The remaining WellClear detectors (`tep`, `safe_tau`), general unequal-threshold `tcpa0`, alerting, maneuver bands, and kinematic guidance remain unported.
+- The vertical interval, all four horizontal WellClear detectors (`safe_tau`, `tcpa`, `taumod`, `tep`), generic and concrete three-dimensional composition, `WCV_tau` non-convexity, and the complete four-detector inclusion lattice (`WCV_inclusion.pvs`) are proved. Shift/monotonicity properties (`WCV_props`), general unequal-threshold `tcpa0`, alerting, maneuver bands, and kinematic guidance remain unported.
 - PVS proof objects are not translated or replayed. These are independent Lean proofs of manually translated statements. The correspondence map still benefits from NASA/domain review.
 - No claim is made that this is the first Lean port. A limited public search did not establish novelty or rule out unpublished work.
 
