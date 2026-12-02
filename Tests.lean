@@ -7,3 +7,4 @@ import Tests.HorizontalTaumod
 import Tests.WellClear
 import Tests.WellClearTaumod
 import Tests.WellClearLattice
+import Tests.PropertiesAndComputable

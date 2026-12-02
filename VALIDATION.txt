@@ -7,7 +7,7 @@ $ lake --version
 Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
 
 $ bash scripts/check.sh
-Build completed successfully (3167 jobs).
+Build completed successfully (3186 jobs).
 Daidalus.vertical_WCV_symm: [propext, Classical.choice, Quot.sound]
 Daidalus.vertical_WCV_rewrite: [propext, Classical.choice, Quot.sound]
 Daidalus.coalt_entry_exit_def: [propext, Classical.choice, Quot.sound]
@@ -81,6 +81,26 @@ Daidalus.tep_le_taumod: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_taumod_inclusion: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_tcpa_inclusion: [propext, Classical.choice, Quot.sound]
 Daidalus.WCV_tau_inclusion: [propext, Classical.choice, Quot.sound]
-AUDIT PASSED: 459 declarations, 73 mapped source results; only standard foundational axioms.
+Daidalus.horizontal_decreasing: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_shift: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_correct_shift: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_correct_shift2: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_correct_exit_shift: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_ge_0: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_singleton: [propext, Classical.choice, Quot.sound]
+Daidalus.Theta_H_ge2: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_vz_eq_0: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_leq_a: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_leq_b: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_leq_c: [propext, Classical.choice, Quot.sound]
+Daidalus.Theta_H_sub2: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_entry_tcoa_leq: [propext, Classical.choice, Quot.sound]
+Daidalus.vertical_exit_tcoa_eq_0: [propext, Classical.choice, Quot.sound]
+Daidalus.wcv_entry_tcoa_nonempty: [propext, Classical.choice, Quot.sound]
+Daidalus.wcv_entry_tcoa_leq_lem: [propext, Classical.choice, Quot.sound]
+Daidalus.wcv_entry_tcoa_leq: [propext, Classical.choice, Quot.sound]
+AUDIT PASSED: 684 declarations, 91 mapped source results; only standard foundational axioms.
+Total differential test cases: 2000
+Lean 4 verified `daidalus_eval` vs exact Python `Fraction` oracle: 2000/2000 agreed (0 mismatches)
 
 Negative-control checks at the vertical milestone rejected an added project axiom and an unfinished proof. The same guard remains in the current audit.

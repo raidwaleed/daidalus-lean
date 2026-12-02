@@ -1,6 +1,6 @@
 name = "daidalus_lean"
 version = "0.1.0"
-defaultTargets = ["Daidalus", "Tests"]
+defaultTargets = ["Daidalus", "Tests", "daidalus_eval"]
 
 [leanOptions]
 autoImplicit = false
@@ -16,3 +16,7 @@ name = "Daidalus"
 
 [[lean_lib]]
 name = "Tests"
+
+[[lean_exe]]
+name = "daidalus_eval"
+root = "Tools.DaidalusEval"

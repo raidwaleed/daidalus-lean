@@ -2,7 +2,11 @@
 
 [![Lean proof checks](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml)
 
-An independent, real-valued Lean 4 pilot based on NASA's DAIDALUS PVS specification. It currently ports **73 named source results** (lemmas and theorems) covering **all four WellClear detectors** (`safe_tau`, `tcpa`, `taumod`, and `tep`) and the complete four-detector inclusion lattice (`WCV_tau ⊆ WCV_tcpa ⊆ WCV_taumod ⊆ WCV_tep`): six in the vertical/interval theories, fourteen horizontal TCPA/foundation results, seven in generic 3D `WCV.pvs`, nine in `horizontal_WCV_taumod.pvs`, four in `WCV_taumod.pvs`, seven supporting TCAS II results (`tcas_tau.pvs`, `horizontal_RA.pvs`, `tcasra2d.pvs`), eight in `horizontal_WCV_tep.pvs`, four in `WCV_tep.pvs`, four in `horizontal_WCV_tau.pvs`, four in `WCV_tau.pvs`, and all six in `WCV_inclusion.pvs`. Ten additional PVS subtype judgements are preserved in Lean proofs and constructors, separately from the result count.
+An independent Lean 4 formalization and verified executable detector based on NASA's DAIDALUS PVS specification. It currently ports **91 named source results** (lemmas and theorems) covering **all four WellClear detectors** (`safe_tau`, `tcpa`, `taumod`, and `tep`), the complete four-detector inclusion lattice (`WCV_tau ⊆ WCV_tcpa ⊆ WCV_taumod ⊆ WCV_tep`), 100% of `horizontal_WCV.pvs` (including shift and persistence properties), and all vertical/3D TCOA sensitivity bounds (`vertical_WCV_props.pvs`, `WCV_props.pvs`). Ten additional PVS subtype judgements are preserved in Lean proofs and constructors, separately from the result count.
+
+In addition to the real-valued specification proofs, the repository includes:
+- **Four-parameter monotonicity and RTCA DO-365 multi-level threshold alerting** (`Daidalus/Alerting.lean`), proving nested-volume monotonicity across Preventive, Corrective, and Warning alert tiers.
+- **A zero-dependency executable exact-rational (`Rat`) decision procedure and multi-level alertor** (`Daidalus/ComputableCore.lean`, compiled to `.lake/build/bin/daidalus_eval` with zero Mathlib runtime dependencies) that eliminates `Real.sqrt` without approximation via exact degree-2 rational inequalities, together with **exact bidirectional refinement proofs** (`wcvTaumodDetectQ_iff`, `wcvTaumodDetectQ_iff_exists`, `alertLevelQ_eq` in `Daidalus/ComputableTaumod.lean`) linking the native binary directly to the real-valued `ℝ` specification.
 
 All three locally convex detectors — **TCPA**, operational **modified-tau (`taumod`)** (RTCA DO-365 / FAA Detect-and-Avoid standard), and **time-to-entry-point (`tep`)** — have complete 2D and 3D interval-correctness, interval-soundness, detection-correctness, symmetry, and local-convexity proofs. The fourth detector, **range/range-rate (`safe_tau`)**, is proved **not locally convex for every `TAU > 0`** (strengthening NASA's hardcoded `DTHR = 1 nmi, TAU = 30` counterexample), yet still achieves 2D/3D interval soundness (`WCV_tau_interval_sound`) and exact 3D existential detection (`WCV_tau_detection_correct`) from soundness alone. All six theorems of `WCV_inclusion.pvs` establish the complete 3D inclusion lattice `WCV_tau ⊆ WCV_tcpa ⊆ WCV_taumod ⊆ WCV_tep`.
 
@@ -85,8 +89,26 @@ This is a first component of a possible DAIDALUS port. It has no NASA endorsemen
 | `WCV_taumod_inclusion` | `Daidalus.WCV_taumod_inclusion` | Three-dimensional inclusion `WCV_taumod ⊆ WCV_tep`. |
 | `WCV_tcpa_inclusion` | `Daidalus.WCV_tcpa_inclusion` | Three-dimensional inclusions `WCV_tcpa ⊆ WCV_taumod` and `WCV_tcpa ⊆ WCV_tep`. |
 | `WCV_tau_inclusion` | `Daidalus.WCV_tau_inclusion` | Three-dimensional inclusions `WCV_tau ⊆ WCV_tcpa`, `WCV_tau ⊆ WCV_taumod`, and `WCV_tau ⊆ WCV_tep`. |
+| `horizontal_decreasing` | `Daidalus.horizontal_decreasing` | Advancing along a trajectory before entry never increases the relative entry time. |
+| `horizontal_shift` | `Daidalus.horizontal_shift` | Shifting a sound horizontal interval by `t₁ ≤ entry` translates the entry time by `t₁`. |
+| `horizontal_correct_shift` | `Daidalus.horizontal_correct_shift` | Shifting a correct horizontal interval yields entry `max(entry - t₁, 0)`. |
+| `horizontal_correct_shift2` | `Daidalus.horizontal_correct_shift2` | Piecewise characterization of shifted entry time for a correct horizontal interval. |
+| `horizontal_correct_exit_shift` | `Daidalus.horizontal_correct_exit_shift` | Piecewise characterization of shifted exit time for a correct horizontal interval. |
+| `vertical_entry_tcoa_ge_0` | `Daidalus.vertical_entry_tcoa_ge_0` | Increasing `TCOA` preserves nonemptiness and cannot delay vertical entry. |
+| `vertical_entry_tcoa_singleton` | `Daidalus.vertical_entry_tcoa_singleton` | If the larger-`TCOA` vertical interval is a singleton, the smaller-`TCOA` interval has identical endpoints. |
+| `Theta_H_ge2` | `Daidalus.Theta_H_ge2` | Increasing altitude threshold moves vertical entry earlier. |
+| `vertical_entry_tcoa_vz_eq_0` | `Daidalus.vertical_entry_tcoa_vz_eq_0` | At zero vertical speed, vertical entry is invariant under `TCOA`. |
+| `vertical_entry_tcoa_leq_a` | `Daidalus.vertical_entry_tcoa_leq_a` | Vertical TCOA entry shift is zero when entry is already clipped at `B`. |
+| `vertical_entry_tcoa_leq_b` | `Daidalus.vertical_entry_tcoa_leq_b` | Vertical TCOA entry shift equals `theta₁ - theta₂` when unclipped. |
+| `vertical_entry_tcoa_leq_c` | `Daidalus.vertical_entry_tcoa_leq_c` | Vertical TCOA entry shift equals `theta₁ - B` in the half-clipped case. |
+| `Theta_H_sub2` | `Daidalus.Theta_H_sub2` | Exact closed-form vertical entry shift `(zthr₂ - zthr₁) / |vz|`. |
+| `vertical_entry_tcoa_leq` | `Daidalus.vertical_entry_tcoa_leq` | Full vertical TCOA entry-time shift bound for arbitrary vertical speed. |
+| `vertical_exit_tcoa_eq_0` | `Daidalus.vertical_exit_tcoa_eq_0` | Vertical exit time is invariant under increasing `TCOA`. |
+| `wcv_entry_tcoa_nonempty` | `Daidalus.wcv_entry_tcoa_nonempty` | Increasing `TCOA` preserves 3D nonemptiness and cannot delay 3D entry. |
+| `wcv_entry_tcoa_leq_lem` | `Daidalus.wcv_entry_tcoa_leq_lem` | Auxiliary 3D TCOA entry-time shift bound. |
+| `wcv_entry_tcoa_leq` | `Daidalus.wcv_entry_tcoa_leq` | Main 3D TCOA entry-time shift upper bound for any correct horizontal detector. |
 
-Additional Lean results prove quadratic/root identities (including `discr(a,b,c) = 4*Delta + TAUMOD^2*sqNorm(v)^2`), universal `WCV_tau` non-convexity (`WCV_tau_not_locally_convex` for every `TAU > 0`), `IntervalSoundFor.nonempty_iff`, endpoint bounds, and all-window detection extensions. These derived instances and extensions are not counted as extra source results.
+Additional Lean-original theorems prove quadratic/root identities (`discr(a,b,c) = 4*Delta + TAUMOD^2*sqNorm(v)^2`), universal `WCV_tau` non-convexity (`WCV_tau_not_locally_convex` for every `TAU > 0`), `IntervalSoundFor.nonempty_iff`, four-parameter `WCVTaumod` monotonicity, RTCA DO-365 3-tier alerting (`alertLevel_three_tier_spec`), and exact computable `Rat` refinement (`wcvTaumodDetectQ_iff`, `wcvTaumodDetectQ_iff_exists`, `alertLevelQ_eq`). These derived instances and extensions are not counted as extra PVS source results.
 
 ## Build and check
 
@@ -97,22 +119,22 @@ lake exe cache get
 bash scripts/check.sh
 ```
 
-`check.sh` builds the proofs and 189 concrete regression examples (24 vertical, 25 horizontal predicate, 26 horizontal TCPA interval, 29 horizontal `taumod`, 33 three-dimensional TCPA, 17 three-dimensional `taumod`, and 35 `tep`/`safe_tau`/inclusion-lattice examples), treating warnings as errors. It then audits every exported `Daidalus` declaration for transitive axiom dependencies. Only Lean's standard `propext`, `Classical.choice`, and `Quot.sound` are permitted. All 73 mapped source results are checked explicitly for presence.
+`check.sh` builds the proofs, the zero-dependency native executable `.lake/build/bin/daidalus_eval`, and 214 kernel-checked regression examples (24 vertical, 25 horizontal predicate, 26 horizontal TCPA interval, 29 horizontal `taumod`, 33 three-dimensional TCPA, 17 three-dimensional `taumod`, 35 `tep`/`safe_tau`/inclusion-lattice, and 25 computable/alerting/sensitivity examples), treating warnings as errors. It then audits every exported `Daidalus` declaration for transitive axiom dependencies (permitting only `propext`, `Classical.choice`, and `Quot.sound`), explicitly checking all 91 mapped source results, and runs `scripts/diff_test.py` across 2,000 exact rational differential test cases (`daidalus_eval` vs an independent Python `fractions.Fraction` oracle: 2,000/2,000 agreed).
 
-The current build passes. Both an intentionally added axiom and an unfinished proof were rejected by negative-control checks. See [VALIDATION.md](VALIDATION.md) and [VALIDATION.txt](VALIDATION.txt).
+In additional offline differential testing against NASA's compiled C++ DAIDALUS v2.0.4 library (`larcfm::WCV_TAUMOD::WCV_interval` at the exact pinned commit `1c7b58e5`), `daidalus_eval` agreed on **1,500/1,500** randomized RTCA DO-365 and structured boundary encounters, while exposing **182** IEEE-754 / numerical-tolerance discrepancies across 500 adversarial boundary encounters (`Delta ≈ 0`, diagonal catastrophic cancellation, irrational-root rounding, and near-singleton intervals dropped by `LossData::conflict()`'s `Util::almost_less` guard). See [VALIDATION.md](VALIDATION.md) and [VALIDATION.txt](VALIDATION.txt).
 
-[GitHub Actions](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml) runs the same check from a fresh Ubuntu checkout on pushes and pull requests. The workflow installs the toolchain from `lean-toolchain` and uses mathlib's official dependency cache. GitHub caching of project build outputs is disabled, so the project's proof modules are rebuilt on every run.
+[GitHub Actions](https://github.com/raidwaleed/daidalus-lean/actions/workflows/lean.yml) runs `bash scripts/check.sh` from a fresh Ubuntu checkout on pushes and pull requests. The workflow installs the toolchain from `lean-toolchain` and uses mathlib's official dependency cache. GitHub caching of project build outputs is disabled, so the project's proof modules are rebuilt on every run.
 
 ## Source correspondence
 
 The source is pinned to NASA DAIDALUS commit [`1c7b58e5525d5cca91cbbf4a8b7337a488243769`](https://github.com/nasa/daidalus/tree/1c7b58e5525d5cca91cbbf4a8b7337a488243769). Read [SOURCE_MAP.md](SOURCE_MAP.md) for the precise statement and type correspondence. Original PVS snapshots and notices are included under `upstream/`; the upstream agreement PDFs are preserved under `LICENSES/`.
 
-NASA's [PVS README](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/README.md) reports 991 proofs/formulas across TCASII, WellClear, and DAIDALUS. That is upstream metadata: this pilot does not rerun PVS, and 73 named source results are not a measured percentage of the entire development, which also includes type-correctness obligations.
+NASA's [PVS README](https://github.com/nasa/daidalus/blob/1c7b58e5525d5cca91cbbf4a8b7337a488243769/PVS/README.md) reports 991 proofs/formulas across TCASII, WellClear, and DAIDALUS. That is upstream metadata: this pilot does not rerun PVS, and 91 named source results are not a measured percentage of the entire development, which also includes type-correctness obligations.
 
 ## Scope
 
-- All mathematics here uses exact real numbers. The definitions are noncomputable specifications; this does not verify Java/C++ floating-point code or supply executable flight software.
-- The vertical interval, all four horizontal WellClear detectors (`safe_tau`, `tcpa`, `taumod`, `tep`), generic and concrete three-dimensional composition, `WCV_tau` non-convexity, and the complete four-detector inclusion lattice (`WCV_inclusion.pvs`) are proved. Shift/monotonicity properties (`WCV_props`), general unequal-threshold `tcpa0`, alerting, maneuver bands, and kinematic guidance remain unported.
+- All specification proofs use exact real numbers (`ℝ`). `Daidalus/ComputableCore.lean` additionally supplies an executable exact-rational (`Rat`) decision procedure and multi-level threshold alertor (`daidalus_eval`) proved bidirectionally equivalent to the real-valued `WCVTaumod` specification on rational inputs; this still does not verify NASA's floating-point Java/C++ flight software.
+- The vertical interval, all four horizontal WellClear detectors (`safe_tau`, `tcpa`, `taumod`, `tep`), 100% of `horizontal_WCV.pvs`, generic and concrete three-dimensional composition, `WCV_tau` non-convexity, the complete four-detector inclusion lattice (`WCV_inclusion.pvs`), vertical/3D TCOA sensitivity bounds (`vertical_WCV_props.pvs`, `WCV_props.pvs`), threshold-based multi-level RTCA DO-365 alerting, and exact computable `Rat` refinement are proved. General unequal-threshold `tcpa0`, kinematic maneuver bands, hysteresis, and kinematic guidance remain unported.
 - PVS proof objects are not translated or replayed. These are independent Lean proofs of manually translated statements. The correspondence map still benefits from NASA/domain review.
 - No claim is made that this is the first Lean port. A limited public search did not establish novelty or rule out unpublished work.
 

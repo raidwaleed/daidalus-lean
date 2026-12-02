@@ -115,6 +115,31 @@
       "source": "PVS/WellClear/WCV_tau.pvs",
       "snapshot": "upstream/daidalus/PVS/WellClear/WCV_tau.pvs",
       "sha256": "586af5fe0bb7daddec3c9992f31e24e3035046efcce82c159e8715afa6c89359"
+    },
+    {
+      "source": "PVS/WellClear/WCV_props.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/WCV_props.pvs",
+      "sha256": "1ab003b325130793b68eaec1b9c114c4770459fef649ac0ecaaa287e19c95bdd"
+    },
+    {
+      "source": "PVS/WellClear/vertical_WCV_props.pvs",
+      "snapshot": "upstream/daidalus/PVS/WellClear/vertical_WCV_props.pvs",
+      "sha256": "ccfca32682d0f1334f6543047e8199bb35f720fbccd6b561a1bfcc77b4743f98"
+    },
+    {
+      "source": "PVS/DAIDALUS/alerting.pvs",
+      "snapshot": "upstream/daidalus/PVS/DAIDALUS/alerting.pvs",
+      "sha256": "fb885136fa8c3115173ecd85811c86c4927c91189f9a1c777b8037fc8305a48a"
+    },
+    {
+      "source": "PVS/DAIDALUS/alertor.pvs",
+      "snapshot": "upstream/daidalus/PVS/DAIDALUS/alertor.pvs",
+      "sha256": "0c77321cecace9450465232ad6bd6b0e67fe2b55c178dd8c7b13e05659604b6d"
+    },
+    {
+      "source": "PVS/DAIDALUS/DWC.pvs",
+      "snapshot": "upstream/daidalus/PVS/DAIDALUS/DWC.pvs",
+      "sha256": "e99447b69aeac3b0fd86dac78b97953882a8adf98dd67713d2419317e5418a9f"
     }
   ],
   "reference_pvslib_commit": "d70ebfc8fcd562699aea4bcccbaf3d2c4d66796f",

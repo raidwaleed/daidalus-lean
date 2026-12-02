@@ -265,3 +265,42 @@ The concrete TCPA instances, all-window detection extension, shifted-interval le
 | `horizontal_WCV_tau.pvs:60`, `safe_tau_pre_timevar` | `safe_tau_pre_timevar`. |
 | Universal `WCV_tau` non-convexity (`∀ TAU > 0`) | `WCV_tau_not_locally_convex`. |
 | Soundness-to-detection lemma & all-window extensions | `IntervalSoundFor.nonempty_iff`, `WCV_tep_interval_sound`, `WCV_tep_detection_all_windows_correct`, `WCV_tau_detection_all_windows_correct`. |
+
+## Shift, persistence, TCOA sensitivity, multi-level alerting, and computable `Rat` refinement
+
+`Daidalus/HorizontalShift.lean`, `Daidalus/VerticalProps.lean`, and `Daidalus/WellClearProps.lean` add **18** further named NASA PVS results (bringing the mapped total from 73 to **91**): all five remaining shift/decreasing lemmas of `horizontal_WCV.pvs` (completing 100% of `horizontal_WCV.pvs`), all ten named lemmas of `vertical_WCV_props.pvs`, and all three named lemmas of `WCV_props.pvs`.
+
+`Daidalus/Alerting.lean`, `Daidalus/ComputableCore.lean`, and `Daidalus/ComputableTaumod.lean` add Lean-original threshold monotonicity, RTCA DO-365 multi-level threshold alerting (inspired by `PVS/DAIDALUS/DWC.pvs`, `alertor.pvs`, and `alerting.pvs`), and a zero-dependency executable exact-rational (`Rat`) decision procedure `wcvTaumodDetectQ` + `alertLevelQ` proved bidirectionally equivalent to the real-valued specification (`wcvTaumodDetectQ_iff`, `wcvTaumodDetectQ_iff_exists`, `alertLevelQ_eq`). These Lean-original theorems are not added to the 91-result PVS port count.
+
+### Named source results (shift and TCOA sensitivity)
+
+| Source file and line | Lean theorem | Preserved assumptions |
+| --- | --- | --- |
+| `horizontal_WCV.pvs:105` | `Daidalus.horizontal_decreasing` | Sound horizontal interval; `t ∈ [0, T]`, `T - t ≤ Tt`, `t ≤ entry`. |
+| `horizontal_WCV.pvs:113` | `Daidalus.horizontal_shift` | Sound horizontal interval; `0 ≤ t₁ < t₂ ≤ T`, `t₁ ≤ entry`. |
+| `horizontal_WCV.pvs:123` | `Daidalus.horizontal_correct_shift` | Correct horizontal interval; `0 ≤ t₁ < t₂ ≤ T`; both intervals nonempty. |
+| `horizontal_WCV.pvs:133` | `Daidalus.horizontal_correct_shift2` | Correct horizontal interval; piecewise entry shift. |
+| `horizontal_WCV.pvs:144` | `Daidalus.horizontal_correct_exit_shift` | Correct horizontal interval; piecewise exit shift. |
+| `vertical_WCV_props.pvs:48` | `Daidalus.vertical_entry_tcoa_ge_0` | `0 ≤ tcoa₁ ≤ tcoa₂`; `w : Lookahead`. |
+| `vertical_WCV_props.pvs:55` | `Daidalus.vertical_entry_tcoa_singleton` | `tcoa₁ ≤ tcoa₂`; outer interval singleton. |
+| `vertical_WCV_props.pvs:63` | `Daidalus.Theta_H_ge2` | `zthr₁ ≤ zthr₂`; nonzero vertical speed `vz ≠ 0`. |
+| `vertical_WCV_props.pvs:68` | `Daidalus.vertical_entry_tcoa_vz_eq_0` | `vz = 0`; entry difference is zero. |
+| `vertical_WCV_props.pvs:76` | `Daidalus.vertical_entry_tcoa_leq_a` | `vz ≠ 0`, `theta₁ ≤ w.start`. |
+| `vertical_WCV_props.pvs:85` | `Daidalus.vertical_entry_tcoa_leq_b` | `vz ≠ 0`, `w.start < theta₂`. |
+| `vertical_WCV_props.pvs:95` | `Daidalus.vertical_entry_tcoa_leq_c` | `vz ≠ 0`, `theta₂ ≤ w.start < theta₁`. |
+| `vertical_WCV_props.pvs:105` | `Daidalus.Theta_H_sub2` | `vz ≠ 0`; exact entry shift `(zthr₂ - zthr₁) / |vz|`. |
+| `vertical_WCV_props.pvs:109` | `Daidalus.vertical_entry_tcoa_leq` | Full vertical TCOA entry-time shift bound for arbitrary `vz`. |
+| `vertical_WCV_props.pvs:119` | `Daidalus.vertical_exit_tcoa_eq_0` | Vertical exit time is invariant under increasing `TCOA`. |
+| `WCV_props.pvs:17` | `Daidalus.wcv_entry_tcoa_nonempty` | Correct horizontal interval; `tcoa₁ ≤ tcoa₂`; 3D entry-time monotonicity. |
+| `WCV_props.pvs:28` | `Daidalus.wcv_entry_tcoa_leq_lem` | Auxiliary 3D TCOA entry-shift upper bound. |
+| `WCV_props.pvs:42` | `Daidalus.wcv_entry_tcoa_leq` | Main 3D TCOA entry-shift upper bound for any correct horizontal detector. |
+
+### Computable `Rat` refinement and alerting theorems (Lean extensions, counted separately)
+
+| Lean theorem | Role |
+| --- | --- |
+| `Daidalus.WCV_taumod_mono`, `Daidalus.WCV_taumod_detection_mono` | Full 4-parameter monotonicity (`TTHR`, `DTHR`, `TCOA`, `ZTHR`) and lookahead-window monotonicity. |
+| `Daidalus.alertLevel_three_tier_spec`, `Daidalus.alertLevel_eq_zero_iff` | Exact severity-level specification and nested-volume monotonicity for 3-tier RTCA DO-365 threshold alerting. |
+| `Daidalus.quadRoot_neg_le_iff` | Exact sqrt-elimination identity: `quadRoot a b c (-1) ≤ H ↔ 0 ≤ 2*a*H + b ∨ a*H^2 + b*H + c ≤ 0`. |
+| `Daidalus.wcvTaumodDetectQ_iff`, `Daidalus.wcvTaumodDetectQ_iff_exists` | Exact bidirectional refinement between zero-dependency computable `wcvTaumodDetectQ` over `Rat` and `WCVTaumodDetection` / `∃ t ∈ [B, T], WCVTaumod` over `ℝ`. |
+| `Daidalus.alertLevelQ_eq` | Exact equality between computable `alertLevelQ` over `Rat` and real-valued `alertLevel` over `ℝ`. |

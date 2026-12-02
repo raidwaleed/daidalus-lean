@@ -83,7 +83,25 @@ run_cmd do
     `Daidalus.tep_le_taumod,
     `Daidalus.WCV_taumod_inclusion,
     `Daidalus.WCV_tcpa_inclusion,
-    `Daidalus.WCV_tau_inclusion]
+    `Daidalus.WCV_tau_inclusion,
+    `Daidalus.horizontal_decreasing,
+    `Daidalus.horizontal_shift,
+    `Daidalus.horizontal_correct_shift,
+    `Daidalus.horizontal_correct_shift2,
+    `Daidalus.horizontal_correct_exit_shift,
+    `Daidalus.vertical_entry_tcoa_ge_0,
+    `Daidalus.vertical_entry_tcoa_singleton,
+    `Daidalus.Theta_H_ge2,
+    `Daidalus.vertical_entry_tcoa_vz_eq_0,
+    `Daidalus.vertical_entry_tcoa_leq_a,
+    `Daidalus.vertical_entry_tcoa_leq_b,
+    `Daidalus.vertical_entry_tcoa_leq_c,
+    `Daidalus.Theta_H_sub2,
+    `Daidalus.vertical_entry_tcoa_leq,
+    `Daidalus.vertical_exit_tcoa_eq_0,
+    `Daidalus.wcv_entry_tcoa_nonempty,
+    `Daidalus.wcv_entry_tcoa_leq_lem,
+    `Daidalus.wcv_entry_tcoa_leq]
   let mut declarations : Nat := 0
   for name in ports do
     unless (← getEnv).contains name do
