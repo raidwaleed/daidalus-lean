@@ -3,23 +3,41 @@
 Differential testing harness for the verified Lean 4 exact-rational WCV_taumod
 executable (`daidalus_eval`).
 
-Compares `daidalus_eval` against:
-  1. An independent exact arbitrary-precision Python `fractions.Fraction` oracle
-     (must agree on 100% of all cases; exits non-zero on any mismatch).
-  2. Optionally (`--nasa-cpp <path>`), NASA's compiled C++ DAIDALUS v2.0.4
-     `larcfm::WCV_TAUMOD::WCV_interval` oracle, reporting both literal PVS-style
-     nonemptiness (`time_in <= time_out`) and operational `LossData::conflict()`
-     (`Util::almost_less(time_in, time_out)`) discrepancies.
+Compares `daidalus_eval` against two Python oracles:
+
+  1. `transliteration_oracle`: a line-for-line Python port of
+     `Daidalus/ComputableCore.lean` (`wcvTaumodDetectQ`), including its sqrt-free
+     inequality. It is NOT independent of the Lean code; it checks compilation,
+     `Rat` arithmetic and input parsing, not the algorithm. Must agree on 100%.
+  2. `independent_oracle`: works from the real-valued pointwise definition of
+     3D WCV_taumod (horizontal taumod AND vertical WCV, per the PVS specs) and
+     decides "exists t in [B,T]" by collecting the boundary times of every atomic
+     condition (rational roots exactly, irrational quadratic roots to 80 digits),
+     then evaluating the predicate at the breakpoints and at exact rational
+     midpoints. It shares no branch structure and no sqrt-free trick with the
+     Lean code. It answers True / False / None; None (undecided, a numerical tie
+     at an irrational breakpoint) is reported separately and never counted as
+     agreement.
+
+Any disagreement with either oracle gives a non-zero exit status; undecided
+cases do not.
+
+Optionally (`--nasa-cpp <path>`), also compares against NASA's compiled C++
+DAIDALUS v2.0.4 `larcfm::WCV_TAUMOD::WCV_interval` oracle, reporting both literal
+PVS-style nonemptiness (`time_in <= time_out`) and operational
+`LossData::conflict()` (`Util::almost_less(time_in, time_out)`) discrepancies.
 """
 
 from __future__ import annotations
 
 import argparse
+import math
 from fractions import Fraction
 from pathlib import Path
 import random
 import subprocess
 import sys
+import time
 from typing import List, Tuple
 
 Case = Tuple[
@@ -32,7 +50,7 @@ Case = Tuple[
 
 
 # ---------------------------------------------------------------------------
-# Independent exact rational oracle (re-implemented directly from PVS specs)
+# Transliteration oracle (port of ComputableCore.wcvTaumodDetectQ; NOT independent)
 # ---------------------------------------------------------------------------
 
 def _dot(sx: Fraction, sy: Fraction, vx: Fraction, vy: Fraction) -> Fraction:
@@ -113,7 +131,9 @@ def _horiz_taumod_detect(
     return (2 * a * H + b >= 0) or (a * H * H + b * H + c <= 0)
 
 
-def exact_python_oracle(case: Case) -> bool:
+def transliteration_oracle(case: Case) -> bool:
+    """Line-for-line Python port of ComputableCore.wcvTaumodDetectQ; checks
+    compilation, Rat arithmetic and parsing, not the algorithm."""
     _, tthr, dthr, tcoa, zthr, B, T, sx, sy, sz, vx, vy, vz = case
     if T < B:
         return False
@@ -130,6 +150,203 @@ def exact_python_oracle(case: Case) -> bool:
     if ve_in == ve_out:
         return _horiz_taumod_point(tthr, dthr, sx1, sy1, vx, vy)
     return _horiz_taumod_detect(tthr, dthr, ve_out - ve_in, sx1, sy1, vx, vy)
+
+
+# ---------------------------------------------------------------------------
+# Independent oracle: real-valued pointwise definition + breakpoint analysis
+# ---------------------------------------------------------------------------
+
+_PREC = 80                      # digits kept for irrational roots
+_SCALE = 10 ** _PREC
+_EPS = Fraction(1, 10 ** 40)    # margin below which a comparison is a "tie"
+_MERGE = Fraction(1, 10 ** 70)  # breakpoints closer than this are ambiguous
+
+Poly = Tuple[Fraction, Fraction, Fraction]
+
+
+def _pointwise_exact(
+    tthr: Fraction, dthr: Fraction, tcoa: Fraction, zthr: Fraction,
+    t: Fraction, s, v,
+) -> bool:
+    """PVS horizontal_WCV(taumod) AND vertical_WCV at s + t v, literally, in
+    exact rational arithmetic (rational t)."""
+    (sx, sy, sz), (vx, vy, vz) = s, v
+    px, py, pz = sx + t * vx, sy + t * vy, sz + t * vz
+    d2 = dthr * dthr
+    sqs = px * px + py * py
+    if sqs <= d2:
+        hor = True
+    else:
+        sv = px * vx + py * vy
+        if sv < 0:                                    # then v != 0
+            tc = -sv / (vx * vx + vy * vy)            # horizontal_tca
+            qx, qy = px + tc * vx, py + tc * vy
+            miss = qx * qx + qy * qy
+            taumod = (d2 - sqs) / sv                  # tau_mod_def
+            hor = miss <= d2 and 0 <= taumod <= tthr
+        else:
+            hor = False                               # taumod = -1
+    if not hor:
+        return False
+    if abs(pz) <= zthr:
+        return True
+    return pz * vz < 0 and 0 <= -(pz / vz) <= tcoa    # tcoa(sz,vz)
+
+
+def _prop(p: Poly, q: Poly) -> bool:
+    """p and q are proportional (both nonzero)."""
+    if all(x == 0 for x in p) or all(x == 0 for x in q):
+        return False
+    return all(p[i] * q[j] == p[j] * q[i] for i in range(3) for j in range(3))
+
+
+def _quad_roots(p: Poly):
+    """Real roots of a x^2+b x+c (a > 0) as (value, src) with src None when the
+    root is exactly rational, else src = p and value an 80-digit approximation."""
+    a, b, c = p
+    disc = b * b - 4 * a * c
+    if disc < 0:
+        return []
+    m = disc.numerator * disc.denominator
+    k = math.isqrt(m)
+    if k * k == m:
+        r = Fraction(k, disc.denominator)
+        return [((-b - r) / (2 * a), None), ((-b + r) / (2 * a), None)] if r else \
+               [(-b / (2 * a), None)]
+    r = Fraction(math.isqrt(m * _SCALE * _SCALE), disc.denominator * _SCALE)
+    return [((-b - r) / (2 * a), p), ((-b + r) / (2 * a), p)]
+
+
+def _k_and(*xs):
+    if any(x is False for x in xs):
+        return False
+    return None if any(x is None for x in xs) else True
+
+
+def _k_or(*xs):
+    if any(x is True for x in xs):
+        return True
+    return None if any(x is None for x in xs) else False
+
+
+def _le0(val: Fraction, exact_zero: bool):
+    """val <= 0 with tie detection (val is only an approximation)."""
+    if exact_zero:
+        return True
+    if val < -_EPS:
+        return True
+    if val > _EPS:
+        return False
+    return None
+
+
+def _ge0(val: Fraction, exact_zero: bool):
+    return _le0(-val, exact_zero)
+
+
+def _lt0(val: Fraction):
+    if val < -_EPS:
+        return True
+    if val > _EPS:
+        return False
+    return None
+
+
+def _pointwise_irrational(tthr, dthr, tcoa, zthr, r: Fraction, src: Poly, s, v):
+    """Pointwise predicate at an irrational root r (approximation r, source
+    quadratic src).  Returns True / False / None (tie)."""
+    (sx, sy, sz), (vx, vy, vz) = s, v
+    d2 = dthr * dthr
+    sqv = vx * vx + vy * vy
+    sv = sx * vx + sy * vy
+    sqs = sx * sx + sy * sy
+    det = sx * vy - sy * vx
+    # horizontal atoms (polynomials in t whose zeros are the irrational roots)
+    f_q: Poly = (sqv, 2 * sv, sqs - d2)                       # sqv(s_t) - D^2
+    f_tau: Poly = (sqv, 2 * sv + tthr * sqv, sqs + tthr * sv - d2)
+    ev = lambda p: (p[0] * r + p[1]) * r + p[2]
+    z_q, z_tau = _prop(f_q, src), _prop(f_tau, src)
+    inside = _le0(ev(f_q), z_q)
+    geq = _ge0(ev(f_q), z_q)
+    tau_ok = _le0(ev(f_tau), z_tau)
+    sv_neg = _lt0(sv + r * sqv)
+    miss_ok = det * det <= d2 * sqv                           # constant in t
+    hor = _k_or(inside, _k_and(sv_neg, miss_ok, geq, tau_ok))
+    # vertical atoms (rational roots, so r is never exactly on them)
+    pz = sz + r * vz
+    near = _k_and(_le0(pz - zthr, False), _ge0(pz + zthr, False))
+    if vz == 0:
+        ver = near
+    else:
+        sgn_ok = _k_or(_k_and(vz > 0, _lt0(pz)), _k_and(vz < 0, _lt0(-pz)))
+        u = -pz / vz
+        ver = _k_or(near, _k_and(sgn_ok, _ge0(u, False), _le0(u - tcoa, False)))
+    return _k_and(hor, ver)
+
+
+def independent_oracle(case: Case):
+    """True / False / None for "exists t in [B,T] with 3D WCV_taumod(s + t v, v)".
+
+    Works from the real-valued pointwise definition.  The truth value of the
+    pointwise predicate can only change at roots of its atomic conditions, so we
+    collect every such root in [B,T] (rational ones exactly, irrational quadratic
+    ones to 80 digits), plus B and T, and evaluate the predicate exactly at
+    rational breakpoints and rational midpoints between consecutive breakpoints.
+    At an irrational breakpoint the atoms are decided from their exact algebraic
+    relation to the root (atoms whose polynomial is proportional to the root's
+    minimal polynomial are exactly zero) or from an 80-digit margin; a margin
+    below 1e-40 gives None (undecided)."""
+    _, tthr, dthr, tcoa, zthr, B, T, sx, sy, sz, vx, vy, vz = case
+    if T < B:
+        return False
+    s, v = (sx, sy, sz), (vx, vy, vz)
+    pw = lambda t: _pointwise_exact(tthr, dthr, tcoa, zthr, t, s, v)
+    if B == T:
+        return pw(B)
+
+    d2 = dthr * dthr
+    sqv = vx * vx + vy * vy
+    sv = sx * vx + sy * vy
+    sqs = sx * sx + sy * sy
+    raw = []  # (value, src)
+    if sqv > 0:
+        raw += _quad_roots((sqv, 2 * sv, sqs - d2))
+        raw += _quad_roots((sqv, 2 * sv + tthr * sqv, sqs + tthr * sv - d2))
+        raw.append((-sv / sqv, None))                  # s_t . v = 0
+    if vz != 0:
+        for num in (zthr - sz, -zthr - sz, -sz, -sz - tcoa * vz):
+            raw.append((num / vz, None))
+    raw = [(t, p) for (t, p) in raw if B <= t <= T]
+    raw += [(B, None), (T, None)]
+    raw.sort(key=lambda x: x[0])
+
+    # merge duplicates; refuse to decide if two distinct numbers are indistinguishable
+    bps = []  # (value, src)
+    for t, p in raw:
+        if bps and t - bps[-1][0] <= _MERGE:
+            t0, p0 = bps[-1]
+            if p is None and p0 is None and t == t0:
+                continue
+            if p is not None and p0 is not None and _prop(p, p0):
+                continue
+            return None
+        bps.append((t, p))
+
+    undecided = False
+    for i, (t, p) in enumerate(bps):
+        if p is None:
+            if pw(t):
+                return True
+        else:
+            r = _pointwise_irrational(tthr, dthr, tcoa, zthr, t, p, s, v)
+            if r is True:
+                return True
+            if r is None:
+                undecided = True
+        if i + 1 < len(bps):
+            if pw((t + bps[i + 1][0]) / 2):
+                return True
+    return None if undecided else False
 
 
 # ---------------------------------------------------------------------------
@@ -303,16 +520,43 @@ def main() -> int:
     lean_out = [line.strip() == "1" for line in lean_proc.stdout.splitlines() if line.strip()]
     assert len(lean_out) == len(cases), f"Expected {len(cases)} Lean outputs, got {len(lean_out)}"
 
-    # 2. Run independent Python Fraction oracle
-    py_out = [exact_python_oracle(c) for c in cases]
-    py_mismatches = [i for i in range(len(cases)) if lean_out[i] != py_out[i]]
+    # 2. Transliteration oracle (port of the Lean code; not independent)
+    tr_out = [transliteration_oracle(c) for c in cases]
+    tr_mismatches = [i for i in range(len(cases)) if lean_out[i] != tr_out[i]]
 
-    print(f"Total differential test cases: {len(cases)}")
-    print(f"Lean 4 verified `daidalus_eval` vs exact Python `Fraction` oracle: "
-          f"{len(cases) - len(py_mismatches)}/{len(cases)} agreed ({len(py_mismatches)} mismatches)")
-    if py_mismatches:
-        for idx in py_mismatches[:5]:
-            print(f"  MISMATCH #{idx}: {cases[idx]} lean={lean_out[idx]} py={py_out[idx]}")
+    # 3. Independent real-valued oracle (True / False / None = undecided)
+    t0 = time.time()
+    ind_out = [independent_oracle(c) for c in cases]
+    ind_time = time.time() - t0
+    ind_agree = [i for i in range(len(cases)) if ind_out[i] is not None and lean_out[i] == ind_out[i]]
+    ind_disagree = [i for i in range(len(cases)) if ind_out[i] is not None and lean_out[i] != ind_out[i]]
+    ind_undec = [i for i in range(len(cases)) if ind_out[i] is None]
+
+    n = len(cases)
+    print(f"Total differential test cases: {n}")
+    print(f"Lean 4 `daidalus_eval` vs transliteration oracle (Python port of ComputableCore; "
+          f"checks compilation/Rat arithmetic/parsing, not the algorithm): "
+          f"{n - len(tr_mismatches)}/{n} agreed ({len(tr_mismatches)} mismatches)")
+    print(f"Lean 4 `daidalus_eval` vs independent real-valued oracle: "
+          f"{len(ind_agree)} agreed, {len(ind_disagree)} disagreed, {len(ind_undec)} undecided "
+          f"(of {n}; undecided is not counted as agreement; oracle time {ind_time:.1f}s)")
+    n_true = sum(1 for i in range(n) if lean_out[i])
+    print(f"  (Lean answered 1 on {n_true} cases and 0 on {n - n_true})")
+    failed = False
+    if tr_mismatches:
+        failed = True
+        for idx in tr_mismatches[:5]:
+            print(f"  TRANSLITERATION MISMATCH #{idx}: {cases[idx]} lean={lean_out[idx]} oracle={tr_out[idx]}")
+    if ind_disagree:
+        failed = True
+        for idx in ind_disagree[:5]:
+            print(f"  INDEPENDENT MISMATCH #{idx}: {cases[idx]} lean={lean_out[idx]} oracle={ind_out[idx]}")
+    if ind_undec:
+        cats: dict[str, int] = {}
+        for i in ind_undec:
+            cats[cases[i][0]] = cats.get(cases[i][0], 0) + 1
+        print("  undecided by category: " + ", ".join(f"{k}={v}" for k, v in sorted(cats.items())))
+    if failed:
         return 1
 
     # 3. Optional comparison against NASA C++ DAIDALUS v2.0.4
