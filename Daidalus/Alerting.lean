@@ -101,7 +101,10 @@ equivalent to it:
   so it can alert where the PVS alertor does not.
 * PVS restricts the ownship to nonzero horizontal ground speed; no such restriction is
   made here.
-* PVS allows `alerting_time = 0`; here the alerting time is strictly positive. -/
+* PVS allows `alerting_time = 0`; here the alerting time is strictly positive.
+
+The PVS-faithful positive-duration predicate is `threshAlertStrict` in
+`Daidalus.AlertingStrict`, which implies this one (`threshAlert_of_strict`). -/
 noncomputable def threshAlert (cfg : AlertLevelConfig) (s v : Vec3) : Prop :=
   WCVTaumodDetection cfg.thresholds 0 le_rfl cfg.alertingTime s v
 
@@ -114,7 +117,8 @@ theorem threshAlert_mono {a₁ a₂ : AlertLevelConfig} (hsub : a₁.SubVolume a
 given alert levels ordered from lowest severity (index 1, e.g. Preventive) to highest
 severity (index `n`, e.g. Warning). Follows the recursion of `PVS/DAIDALUS/alerting.pvs`
 `alert_from_at_list` applied to `reverse(levels)`, with `threshAlert` in place of the PVS
-`alertor`; see `threshAlert` for how the two alert predicates differ. -/
+`alertor`; see `threshAlert` for how the two alert predicates differ. The variant using the
+strict `threshAlertStrict` is `alertLevelStrict` in `Daidalus.AlertingStrict`. -/
 noncomputable def alertLevelRev : List AlertLevelConfig → Vec3 → Vec3 → Nat
   | [], _, _ => 0
   | cfg :: rest, s, v => by

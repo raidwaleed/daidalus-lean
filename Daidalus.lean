@@ -18,7 +18,10 @@ public import Daidalus.WellClearTep
 public import Daidalus.WellClearTau
 public import Daidalus.WellClearInclusion
 public import Daidalus.Alerting
+public import Daidalus.AlertingStrict
 public import Daidalus.ComputableCore
 public import Daidalus.ComputableTaumod
 public import Daidalus.EvalCore
 public import Daidalus.EvalSpec
+public import Daidalus.ComputableStrict
+public import Daidalus.ComputableStrictSpec
