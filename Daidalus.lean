@@ -17,3 +17,5 @@ public import Daidalus.WellClearInclusion
 public import Daidalus.Alerting
 public import Daidalus.ComputableCore
 public import Daidalus.ComputableTaumod
+public import Daidalus.EvalCore
+public import Daidalus.EvalSpec
