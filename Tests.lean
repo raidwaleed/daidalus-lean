@@ -8,3 +8,4 @@ import Tests.WellClear
 import Tests.WellClearTaumod
 import Tests.WellClearLattice
 import Tests.PropertiesAndComputable
+import Tests.AlertingStrict

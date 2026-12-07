@@ -18,3 +18,5 @@ public import Daidalus.Alerting
 public import Daidalus.AlertingStrict
 public import Daidalus.ComputableCore
 public import Daidalus.ComputableTaumod
+public import Daidalus.ComputableStrict
+public import Daidalus.ComputableStrictSpec
