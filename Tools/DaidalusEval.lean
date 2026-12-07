@@ -31,6 +31,10 @@ private def evalLine (line : String) : Except String Bool := do
     let vx   ← parseRat (parts[18]'(by omega)) (parts[19]'(by omega))
     let vy   ← parseRat (parts[20]'(by omega)) (parts[21]'(by omega))
     let vz   ← parseRat (parts[22]'(by omega)) (parts[23]'(by omega))
+    -- `wcvTaumodDetectQ_iff` is proved only for `0 ≤ B` and `0 < T`; reject every
+    -- other window so that each printed answer is covered by the refinement theorem.
+    unless 0 ≤ B do throw "B must be nonnegative"
+    unless 0 < T do throw "T must be positive"
     if htthr : 0 ≤ tthr then
       if hdthr : 0 < dthr then
         if htcoa : 0 ≤ tcoa then
