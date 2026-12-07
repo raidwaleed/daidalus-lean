@@ -4,6 +4,7 @@ public import Daidalus.Vertical
 public import Daidalus.VerticalProps
 public import Daidalus.Horizontal
 public import Daidalus.HorizontalInterval
+public import Daidalus.HorizontalTCPA0
 public import Daidalus.HorizontalShift
 public import Daidalus.HorizontalTaumod
 public import Daidalus.HorizontalTep
