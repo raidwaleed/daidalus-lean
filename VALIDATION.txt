@@ -1,4 +1,4 @@
-Dependency verification: all nine exact manifest pins matched; tracked sources clean.
+Dependency verification: 9/9 exact manifest pins matched; tracked sources clean.
 
 $ lean --version
 Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
@@ -7,7 +7,7 @@ $ lake --version
 Lake version 5.0.0-src+611c117 (Lean version 4.36.0)
 
 $ bash scripts/check.sh
-Build completed successfully (3186 jobs).
+Build completed successfully (3217 jobs).
 Daidalus.vertical_WCV_symm: [propext, Classical.choice, Quot.sound]
 Daidalus.vertical_WCV_rewrite: [propext, Classical.choice, Quot.sound]
 Daidalus.coalt_entry_exit_def: [propext, Classical.choice, Quot.sound]
@@ -24,6 +24,7 @@ Daidalus.horizontal_WCV_tcpa_symm: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_rew: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_eq: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_interval_def: [propext, Classical.choice, Quot.sound]
+Daidalus.horizontal_WCV_tcpa0_interval_def: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_interval_eq: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_interval_correct: [propext, Classical.choice, Quot.sound]
 Daidalus.horizontal_WCV_tcpa_interval_sound: [propext, Classical.choice, Quot.sound]
@@ -99,8 +100,28 @@ Daidalus.vertical_exit_tcoa_eq_0: [propext, Classical.choice, Quot.sound]
 Daidalus.wcv_entry_tcoa_nonempty: [propext, Classical.choice, Quot.sound]
 Daidalus.wcv_entry_tcoa_leq_lem: [propext, Classical.choice, Quot.sound]
 Daidalus.wcv_entry_tcoa_leq: [propext, Classical.choice, Quot.sound]
-AUDIT PASSED: 684 declarations, 91 mapped source results; only standard foundational axioms.
+Daidalus.dot_at_neg_deriv_domain: [propext, Classical.choice, Quot.sound]
+Daidalus.dot_at_neg_not_one_element: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_min_unbounded_def: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_at_Delta_0: [propext, Classical.choice, Quot.sound]
+Daidalus.nom_tau_dot_lt: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_min_unbounded_attained: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_decreasing: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_decreasing_Delta_nonneg: [propext, Classical.choice, Quot.sound]
+Daidalus.tau_current_increasing: [propext, Classical.choice, Quot.sound]
+Daidalus.nom_tau_dot_lt2: [propext, Classical.choice, Quot.sound]
+Daidalus.nominal_tau_def: [propext, Classical.choice, Quot.sound]
+Daidalus.min_tau_dot_lt: [propext, Classical.choice, Quot.sound]
+Daidalus.nominal_tau_min: [propext, Classical.choice, Quot.sound]
+Daidalus.min_tau_Delta_nonneg: [propext, Classical.choice, Quot.sound]
+Daidalus.min_tau_def: [propext, Classical.choice, Quot.sound]
+Daidalus.min_tau_def_B_dot_nonneg: [propext, Classical.choice, Quot.sound]
+Daidalus.ra_tau_def: [propext, Classical.choice, Quot.sound]
+Daidalus.RA2D_def: [propext, Classical.choice, Quot.sound]
+AUDIT PASSED: 912 declarations, 110 mapped source results; only standard foundational axioms.
 Total differential test cases: 2000
-Lean 4 verified `daidalus_eval` vs exact Python `Fraction` oracle: 2000/2000 agreed (0 mismatches)
-
-Negative-control checks at the vertical milestone rejected an added project axiom and an unfinished proof. The same guard remains in the current audit.
+Lean 4 `daidalus_eval` vs transliteration oracle (Python port of ComputableCore; checks compilation/Rat arithmetic/parsing, not the algorithm): 2000/2000 agreed (0 mismatches)
+Lean 4 `daidalus_eval` vs independent real-valued oracle: 2000 agreed, 0 disagreed, 0 undecided (of 2000; undecided is not counted as agreement; oracle time 0.6s)
+  (Lean answered 1 on 466 cases and 0 on 1534)
+daidalus_eval rejects out-of-domain lookahead windows.
+Docs consistent: 110 mapped results and 262 regression examples.

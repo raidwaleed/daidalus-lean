@@ -50,7 +50,7 @@ The optional PVS `midpoint` constructor is not included in this pilot.
 
 ## Horizontal foundation
 
-`Daidalus/Horizontal.lean` covers nine named source lemmas about horizontal time variables and the pointwise TCPA warning predicate. The interval section below covers five further named lemmas. Together with the six vertical/interval lemmas and seven three-dimensional results, the current total is 27 named source results.
+`Daidalus/Horizontal.lean` covers nine named source lemmas about horizontal time variables and the pointwise TCPA warning predicate. The interval section below covers five further named lemmas. Together with the six vertical/interval lemmas and seven three-dimensional results, this foundation section accounts for 27 of the mapped results. The current total is given in the [coverage summary](#coverage-summary) at the end of this file.
 
 ### Horizontal types and definitions
 
@@ -59,7 +59,7 @@ The optional PVS `midpoint` constructor is not included in this pilot.
 - `TimeVar` becomes a `TimeVariable` structure with a function and the source constraint `0 < dot s v → f s v < 0`. `Symmetric` is the same universally quantified symmetry condition as `symmetric?`.
 - `preLe` is exactly the source `pre_le?` condition. `preTimeVariable` and `timeVariableLE` preserve the source's positivity and restricted ordering on those states. The inclusion theorem retains both source pre-time-variable assumptions, although the independent Lean proof only needs one of them.
 - `HorizontalThresholds` retains a nonnegative time threshold and strictly positive distance threshold. `horizontalWCV` preserves the squared-distance disjunction, closest-approach distance condition, and nonnegative bounded time-variable test.
-- `horizontalWCVTCPA` specializes that generic predicate to TCPA. `horizontalWCVTCPA0` is **only** the specialization of `horizontal_WCV_tcpa0` imported by `horizontal_WCV_tcpa.pvs`, where `DMOD=HMD=DTHR`. The general `DMOD≠HMD` detector is not claimed as ported.
+- `horizontalWCVTCPA` specializes that generic predicate to TCPA. `horizontalWCVTCPA0` is **only** the specialization of `horizontal_WCV_tcpa0` imported by `horizontal_WCV_tcpa.pvs`, where `DMOD=HMD=DTHR`. The general `DMOD≠HMD` detector is ported separately; see [General unequal-threshold `tcpa0` interval](#general-unequal-threshold-tcpa0-interval).
 
 ### Additional named lemmas
 
@@ -270,7 +270,7 @@ The concrete TCPA instances, all-window detection extension, shifted-interval le
 
 `Daidalus/HorizontalShift.lean`, `Daidalus/VerticalProps.lean`, and `Daidalus/WellClearProps.lean` add **18** further named NASA PVS results (bringing the mapped total from 73 to **91**): all five remaining shift/decreasing lemmas of `horizontal_WCV.pvs` (completing 100% of `horizontal_WCV.pvs`), all ten named lemmas of `vertical_WCV_props.pvs`, and all three named lemmas of `WCV_props.pvs`.
 
-`Daidalus/Alerting.lean`, `Daidalus/ComputableCore.lean`, and `Daidalus/ComputableTaumod.lean` add Lean-original threshold monotonicity, RTCA DO-365 multi-level threshold alerting (inspired by `PVS/DAIDALUS/DWC.pvs`, `alertor.pvs`, and `alerting.pvs`), and a zero-dependency executable exact-rational (`Rat`) decision procedure `wcvTaumodDetectQ` + `alertLevelQ` proved bidirectionally equivalent to the real-valued specification (`wcvTaumodDetectQ_iff`, `wcvTaumodDetectQ_iff_exists`, `alertLevelQ_eq`). These Lean-original theorems are not added to the 91-result PVS port count.
+`Daidalus/Alerting.lean`, `Daidalus/ComputableCore.lean`, and `Daidalus/ComputableTaumod.lean` (and, later, the strict alerting and executable dispatch modules described below) add Lean-original threshold monotonicity, RTCA DO-365 multi-level threshold alerting (inspired by `PVS/DAIDALUS/DWC.pvs`, `alertor.pvs`, and `alerting.pvs`), and a zero-dependency executable exact-rational (`Rat`) decision procedure `wcvTaumodDetectQ` + `alertLevelQ` proved bidirectionally equivalent to the real-valued specification (`wcvTaumodDetectQ_iff`, `wcvTaumodDetectQ_iff_exists`, `alertLevelQ_eq`). These Lean-original theorems are not added to the 91-result PVS port count.
 
 ### Named source results (shift and TCOA sensitivity)
 
@@ -304,3 +304,80 @@ The concrete TCPA instances, all-window detection extension, shifted-interval le
 | `Daidalus.quadRoot_neg_le_iff` | Exact sqrt-elimination identity: `quadRoot a b c (-1) ≤ H ↔ 0 ≤ 2*a*H + b ∨ a*H^2 + b*H + c ≤ 0`. |
 | `Daidalus.wcvTaumodDetectQ_iff`, `Daidalus.wcvTaumodDetectQ_iff_exists` | Exact bidirectional refinement between zero-dependency computable `wcvTaumodDetectQ` over `Rat` and `WCVTaumodDetection` / `∃ t ∈ [B, T], WCVTaumod` over `ℝ`. |
 | `Daidalus.alertLevelQ_eq` | Exact equality between computable `alertLevelQ` over `Rat` and real-valued `alertLevel` over `ℝ`. |
+
+## General unequal-threshold `tcpa0` interval
+
+`Daidalus/HorizontalTCPA0.lean` ports the general theory `horizontal_WCV_tcpa0[TCPA:nnreal,DMOD,HMD:posreal]`. Its parameters become `HorizontalTCPA0Params` with `tcpa_nonneg`, `dmod_pos` and `hmd_pos`. `horizontalWCVTCPA0General` preserves the predicate at `horizontal_WCV_tcpa0.pvs:59`. `horizontalTCPA0GeneralRawInterval` preserves all ten branches of the interval at `:66` in source order, including the branches whose conditions cannot hold together. `Delta[DMOD]` and `Theta_D[DMOD]` reuse `horizontalDelta` and `thetaD` at distance `DMOD`. The total Lean functions are evaluated only in branches where the PVS domain conditions (`v ≠ 0`, `Delta ≥ 0`) hold. `horizontal_TCPA0_general_raw_bounds` proves the `Lookahead[0,T]` subtype obligations. The proof assumes no ordering between `HMD` and `DMOD`.
+
+| Source file and line | Lean theorem | Assumptions preserved |
+| --- | --- | --- |
+| `horizontal_WCV_tcpa0.pvs:88` | `Daidalus.horizontal_WCV_tcpa0_interval_def` | Exactly the PVS statement: arbitrary `s`, `v`; `T > 0`; `t ∈ [0,T]`; `TCPA ≥ 0`, `DMOD > 0`, `HMD > 0`. |
+
+`horizontal_WCV_tcpa0_general_eq_specialized` is a Lean-original corollary. At `DMOD = HMD` the general predicate and interval coincide with the equal-threshold `horizontalWCVTCPA0` / `horizontalTCPA0Interval` and with the TCPA detector.
+
+## Remaining TCAS II lemmas
+
+`Daidalus/TcasTau.lean` and `Daidalus/TcasRA2D.lean` port the remaining named lemmas of `tcas_tau.pvs` and `tcasra2d.pvs`. Together with the seven ported earlier, this covers all 25 named lemmas in the vendored TCAS II theories.
+
+- Theory parameters: `DMOD` is `p.distance` and `TAU` is `p.time` for `p : HorizontalThresholds`. `tcas_tau` has only the `DMOD` parameter, so its lemmas carry an unused `TAU`.
+- PVS subtypes (`vi /= vo`, `Delta <= 0`, nonzero dot product) become explicit hypotheses. New definitions are total: division by zero gives zero, and `Real.sqrt` of a negative number gives zero. They are used only where the PVS domain conditions hold.
+- `tcasra2d` declares `t : VAR Lookahead[B,T]`, so its local `horizontal_ra?` and `ra_tau?` and the quantifiers in its lemmas range over `[B,T]` (`horizontalRaExists`, `raTauExists`). With the unrestricted `horizontal_RA.horizontal_ra?`, `RA2D_def` would be false.
+- Where a proof does not need the theory constraint `0 ≤ B ≤ T`, the Lean lemma omits it. Those statements are therefore slightly more general than the PVS.
+- PVS `deriv_domain?` and `not_one_element?` (pvslib `analysis/deriv_domain_def.pvs`) are transcribed as `DerivDomain` and `NotOneElement`.
+- The monotonicity lemmas keep the source's two-point form instead of Mathlib's `StrictAntiOn` / `StrictMonoOn`.
+
+| Source file and line | Lean theorem | Assumptions preserved |
+| --- | --- | --- |
+| `tcas_tau.pvs:65` | `Daidalus.dot_at_neg_deriv_domain` | Arbitrary vectors; `DerivDomain` is the `analysis/deriv_domain_def.pvs` predicate. |
+| `tcas_tau.pvs:67` | `Daidalus.dot_at_neg_not_one_element` | Arbitrary vectors; `NotOneElement` is the pvslib predicate. |
+| `tcas_tau.pvs:111` | `Daidalus.tau_current_min_unbounded_def` | `vi ≠ vo`, `Delta ≤ 0`, `(s+tr*v)*v < 0`, `norm(s+tr*v) ≥ DMOD` (kept although unused by the proof). |
+| `tcas_tau.pvs:116` | `Daidalus.tau_current_at_Delta_0` | `vi ≠ vo`, `Delta = 0`, `s*v < 0`, `r ∈ dot_at_neg?`. |
+| `tcas_tau.pvs:125` | `Daidalus.nom_tau_dot_lt` | `vo - vi ≠ 0`, positive `p` (named `q` in Lean). |
+| `tcas_tau.pvs:130` | `Daidalus.tau_current_min_unbounded_attained` | `vi ≠ vo`, `Delta < 0`. |
+| `tcas_tau.pvs:136` | `Daidalus.tau_current_decreasing` | `vi ≠ vo`, `Delta < 0`, both times converging, `t1 < t2 ≤ tr`; two-point form kept (no `StrictAntiOn`). |
+| `tcas_tau.pvs:144` | `Daidalus.tau_current_decreasing_Delta_nonneg` | `vi ≠ vo` (kept although unused), `Delta ≥ 0`, both times converging, `t1 < t2`. |
+| `tcas_tau.pvs:149` | `Daidalus.tau_current_increasing` | `vi ≠ vo`, `Delta < 0`, both times converging, `tr ≤ t1 < t2`. |
+| `tcasra2d.pvs:101` | `Daidalus.nom_tau_dot_lt2` | `t ∈ [B,T]`, positive `p`, `s*v < 0` (kept although unused), `(s+t*v)*v < 0`. |
+| `tcasra2d.pvs:107` | `Daidalus.nominal_tau_def` | `B ≤ T`; `ra_tau?` ranges over `Lookahead[B,T]`. |
+| `tcasra2d.pvs:121` | `Daidalus.min_tau_dot_lt` | `Delta < 0`; a converging `t ∈ [B,T]` exists. |
+| `tcasra2d.pvs:124` | `Daidalus.nominal_tau_min` | `Delta < 0`; `t ∈ [B,T]` converging. |
+| `tcasra2d.pvs:128` | `Daidalus.min_tau_Delta_nonneg` | `Delta ≥ 0`; `t ∈ [B,T]`. |
+| `tcasra2d.pvs:132` | `Daidalus.min_tau_def` | `Delta < 0`, `B ≤ T`. |
+| `tcasra2d.pvs:136` | `Daidalus.min_tau_def_B_dot_nonneg` | `(s+B*v)*v ≥ 0`, `B ≤ T`. |
+| `tcasra2d.pvs:88` | `Daidalus.ra_tau_def` | `0 ≤ B`, `(s+B*v)*v < 0`; `T` arbitrary. |
+| `tcasra2d.pvs:149` | `Daidalus.RA2D_def` | `0 ≤ B ≤ T`; `horizontal_ra?` is the theory-local, lookahead-restricted version. |
+
+## Strict (PVS-faithful) threshold alerting
+
+`Daidalus/AlertingStrict.lean` defines `threshAlertStrict cfg s v` as `entry < exit` for `WCVTaumodInterval` over `[0, alertingTime]`. This is PVS `alerting.pvs` `alertor_from_conf` / `thresh_alertor_from_table` (`ent_ex`2 - ent_ex`1 > 0`) applied to the detector `wcv_taumod_cd` from nasa/daidalus `PVS/DAIDALUS/los_and_cd.pvs` (not vendored; inspected at the pinned commit), which returns `WCV_taumod_interval` when `B < T`. `alertLevelStrict` follows `alert_from_at_list` over `reverse(levels)`.
+
+Remaining differences from PVS:
+
+- The ownship restriction `sqv(vect2(v)) > 0` is not modelled. It restricts the aircraft, not the predicate on relative states.
+- The alerting time is strictly positive. With PVS `alerting_time = 0`, `wcv_taumod_cd` returns `(T,T)` or `(-1,-2)`, so the PVS alertor never alerts there and nothing is lost.
+- Only threshold alerting is covered. Bands-based alerting is not.
+
+These are Lean-original extensions and are not counted as named source results: `threshAlertStrict_iff_exists_two`, `threshAlert_of_strict`, `threshAlert_not_strict_example`, `threshAlertStrict_mono`, `alertLevelStrict_three_tier_spec`, `alertLevelStrict_le_alertLevel`. The computable versions `threshAlertStrictQ` and `alertLevelStrictQ` (`Daidalus/ComputableStrict.lean`, zero Mathlib) are proved exactly equal to the real definitions by `threshAlertStrictQ_iff` and `alertLevelStrictQ_eq` (`Daidalus/ComputableStrictSpec.lean`).
+
+## Executable dispatch
+
+`Daidalus/EvalCore.lean` (zero Mathlib) holds the post-parsing logic of `daidalus_eval` (`evalRats`, `parseLine`, `evalLine`). `Daidalus/EvalSpec.lean` proves the following:
+
+- `evalRats_ok_valid`: an answer is produced only when `0 ≤ B`, `0 < T` and the four threshold sign conditions hold.
+- `evalRats_valid_eq` and `evalRats_total`: on such inputs it never errors.
+- `evalRats_ok_spec` and `evalLine_ok_spec`: its Boolean answer equals the real-valued `∃ t ∈ [B,T], WCVTaumod` statement.
+
+`String.toInt?`, `toNat?` and `splitOn` are not verified, and neither is output printing. These are Lean-original and not counted.
+
+## Coverage summary
+
+110 named source results are mapped. All of them are listed in `scripts/Audit.lean`, in the README table, and in this file; `scripts/check_docs.py` checks that the three lists agree.
+
+| Vendored theory group | Named lemmas | Mapped | Not mapped |
+| --- | --- | --- | --- |
+| `PVS/WellClear` (16 theories) | 88 | 85 | `WCV_tau_cex_91`, `WCV_tau_cex_98`, `WCV_tau_cex_105`: hardcoded counterexample helpers superseded by `WCV_tau_not_locally_convex` |
+| `PVS/TCASII` (3 theories) | 25 | 25 | none |
+| `PVS/DAIDALUS` (`alerting`, `alertor`, `DWC`) | 0 | 0 | none (definitions only) |
+
+The counts are of single-line `LEMMA` / `THEOREM` / `COROLLARY` declarations in the vendored files. The vendored `PVS/DAIDALUS` folder holds 3 of the 26 theories at the pinned commit; [ROADMAP.md](ROADMAP.md) inventories the rest.
+

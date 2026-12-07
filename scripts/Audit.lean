@@ -27,6 +27,7 @@ run_cmd do
     `Daidalus.horizontal_WCV_tcpa_rew,
     `Daidalus.horizontal_WCV_tcpa_eq,
     `Daidalus.horizontal_WCV_tcpa_interval_def,
+    `Daidalus.horizontal_WCV_tcpa0_interval_def,
     `Daidalus.horizontal_WCV_tcpa_interval_eq,
     `Daidalus.horizontal_WCV_tcpa_interval_correct,
     `Daidalus.horizontal_WCV_tcpa_interval_sound,
@@ -101,7 +102,25 @@ run_cmd do
     `Daidalus.vertical_exit_tcoa_eq_0,
     `Daidalus.wcv_entry_tcoa_nonempty,
     `Daidalus.wcv_entry_tcoa_leq_lem,
-    `Daidalus.wcv_entry_tcoa_leq]
+    `Daidalus.wcv_entry_tcoa_leq,
+    `Daidalus.dot_at_neg_deriv_domain,
+    `Daidalus.dot_at_neg_not_one_element,
+    `Daidalus.tau_current_min_unbounded_def,
+    `Daidalus.tau_current_at_Delta_0,
+    `Daidalus.nom_tau_dot_lt,
+    `Daidalus.tau_current_min_unbounded_attained,
+    `Daidalus.tau_current_decreasing,
+    `Daidalus.tau_current_decreasing_Delta_nonneg,
+    `Daidalus.tau_current_increasing,
+    `Daidalus.nom_tau_dot_lt2,
+    `Daidalus.nominal_tau_def,
+    `Daidalus.min_tau_dot_lt,
+    `Daidalus.nominal_tau_min,
+    `Daidalus.min_tau_Delta_nonneg,
+    `Daidalus.min_tau_def,
+    `Daidalus.min_tau_def_B_dot_nonneg,
+    `Daidalus.ra_tau_def,
+    `Daidalus.RA2D_def]
   let mut declarations : Nat := 0
   for name in ports do
     unless (← getEnv).contains name do

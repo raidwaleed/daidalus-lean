@@ -8,21 +8,26 @@ public import Daidalus.WellClearTaumod
 # Threshold monotonicity and multi-level RTCA DO-365 alerting
 
 Formalizes:
-1. NASA DAIDALUS `PVS/DAIDALUS/DWC.pvs` standard RTCA DO-365 DAA Well-Clear volume
-   (`TTHR = 35 s`, `TCOA = 0 s`, `DTHR = 0.66 nmi` / `4000 ft`, `ZTHR = 450 ft`).
+1. The RTCA DO-365 DAA Well-Clear volume (`TTHR = 35 s`, `TCOA = 0 s`, `DTHR = 4000 ft`,
+   `ZTHR = 450 ft`). NASA's `PVS/DAIDALUS/DWC.pvs` uses `DTHR = 0.66 nmi` (about 4010 ft)
+   instead; see `do365EnRouteThresholds`.
 2. Full four-parameter threshold monotonicity for `verticalWCV`, `horizontalWCVTaumod`,
    `WCVTaumod`, and `WCVTaumodDetection` (monotone in `TTHR`, `TCOA`, `DTHR`, `ZTHR`,
    and lookahead horizon `T`).
-3. Multi-level threshold alerting (`alertLevel`, mirroring NASA's `PVS/DAIDALUS/alertor.pvs`
-   and `alerting.pvs` `alert_from_at_list`), together with exact level characterization
-   and nested-volume monotonicity (Warning → Corrective → Preventive).
+3. Multi-level threshold alerting (`alertLevel`), together with exact level characterization
+   and nested-volume monotonicity (Warning → Corrective → Preventive). This is a Lean-original
+   model inspired by NASA's `PVS/DAIDALUS/alertor.pvs` and `alerting.pvs`, not a port: it
+   covers threshold alerting only (no bands-based alerting) and differs from
+   `alertor_from_conf` as documented on `threshAlert`.
 -/
 
 namespace Daidalus
 
-/-- NASA `PVS/DAIDALUS/DWC.pvs` metric parameters (`DTHR = 0.66 * 1852 m`, `ZTHR = 450 ft`
-in meters or source units). Provided in standard feet/seconds (`4000 ft`, `450 ft`, `35 s`, `0 s`)
-matching RTCA DO-365 En-Route DWC. -/
+/-- RTCA DO-365 en-route DWC thresholds in feet and seconds: `TTHR = 35 s`, `DTHR = 4000 ft`,
+`TCOA = 0 s`, `ZTHR = 450 ft`.
+
+These are not NASA's `PVS/DAIDALUS/DWC.pvs` values: that file sets `DWC_DTHR = 0.66 * nmi`,
+which is about 4010 ft, not 4000 ft. The other three thresholds agree. -/
 noncomputable def do365EnRouteThresholds : WellClearThresholds :=
   ⟨⟨35, 4000, by norm_num, by norm_num⟩, ⟨0, 450, by norm_num, by norm_num⟩⟩
 
@@ -74,8 +79,9 @@ theorem WCV_taumod_detection_mono (p₁ p₂ : WellClearThresholds) (hle : p₁.
   rintro ⟨t, ⟨ht1, ht2⟩, hw⟩
   exact ⟨t, ⟨le_trans hB ht1, le_trans ht2 hT⟩, WCV_taumod_mono p₁ p₂ hle _ v hw⟩
 
-/-- A single threshold-based DAIDALUS alert level (mirroring `PVS/DAIDALUS/alertor.pvs`
-`AlertTable` in threshold-alerting mode). -/
+/-- A single threshold-based alert level, modelled on the threshold-alerting case
+(`is_thresh_alert`) of `PVS/DAIDALUS/alertor.pvs` `AlertTable`. Unlike the PVS
+`alerting_time : nnreal`, the alerting time here must be strictly positive. -/
 structure AlertLevelConfig where
   thresholds : WellClearThresholds
   alertingTime : PositiveHorizon
@@ -85,8 +91,20 @@ when all four thresholds and the alerting lookahead time of `a₁` are at most t
 def AlertLevelConfig.SubVolume (a₁ a₂ : AlertLevelConfig) : Prop :=
   a₁.thresholds.Le a₂.thresholds ∧ a₁.alertingTime.val ≤ a₂.alertingTime.val
 
-/-- Threshold alert predicate for a single `AlertLevelConfig`, matching
-`PVS/DAIDALUS/alerting.pvs` `thresh_alertor_from_table` over `[0, alertingTime]`. -/
+/-- Threshold alert predicate for a single `AlertLevelConfig`: some 3D `WCVTaumod` warning
+occurs at a time in `[0, alertingTime]`.
+
+This is modelled on `PVS/DAIDALUS/alerting.pvs` `thresh_alertor_from_table`, but it is not
+equivalent to it:
+* PVS `alertor_from_conf` alerts only when the conflict interval has positive duration
+  (`exit - entry > 0`). This predicate also alerts on a single-instant (singleton) warning,
+  so it can alert where the PVS alertor does not.
+* PVS restricts the ownship to nonzero horizontal ground speed; no such restriction is
+  made here.
+* PVS allows `alerting_time = 0`; here the alerting time is strictly positive.
+
+The PVS-faithful positive-duration predicate is `threshAlertStrict` in
+`Daidalus.AlertingStrict`, which implies this one (`threshAlert_of_strict`). -/
 noncomputable def threshAlert (cfg : AlertLevelConfig) (s v : Vec3) : Prop :=
   WCVTaumodDetection cfg.thresholds 0 le_rfl cfg.alertingTime s v
 
@@ -97,8 +115,10 @@ theorem threshAlert_mono {a₁ a₂ : AlertLevelConfig} (hsub : a₁.SubVolume a
 
 /-- Multi-level alert severity index (`0` = no alert, `1..n` = highest active alert level),
 given alert levels ordered from lowest severity (index 1, e.g. Preventive) to highest
-severity (index `n`, e.g. Warning). Mirrors `PVS/DAIDALUS/alerting.pvs`
-`alert_from_at_list` applied to `reverse(levels)`. -/
+severity (index `n`, e.g. Warning). Follows the recursion of `PVS/DAIDALUS/alerting.pvs`
+`alert_from_at_list` applied to `reverse(levels)`, with `threshAlert` in place of the PVS
+`alertor`; see `threshAlert` for how the two alert predicates differ. The variant using the
+strict `threshAlertStrict` is `alertLevelStrict` in `Daidalus.AlertingStrict`. -/
 noncomputable def alertLevelRev : List AlertLevelConfig → Vec3 → Vec3 → Nat
   | [], _, _ => 0
   | cfg :: rest, s, v => by
@@ -164,7 +184,7 @@ theorem alertLevelRev_pos_triggers :
   have hz := (alertLevelRev_eq_zero_iff rev s v).mpr hall
   omega
 
-/-- Nested-volume monotonicity for a standard 3-level RTCA DO-365 alertor
+/-- Nested-volume monotonicity for a 3-level threshold alertor in the style of RTCA DO-365
 (Level 1 = Preventive, Level 2 = Corrective, Level 3 = Warning) where
 `warning ⊆ corrective ⊆ preventive`:
 1. Warning triggers ↔ `alertLevel = 3` (and implies both Corrective and Preventive).
