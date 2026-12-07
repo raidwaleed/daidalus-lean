@@ -37,15 +37,11 @@ def EvalInput.Spec (x : EvalInput) (h : x.Valid) (b : Bool) : Prop :=
   b = true ↔ ∃ t : ℝ, ((x.B : ℝ) ≤ t ∧ t ≤ (x.T : ℝ)) ∧
     WCVTaumod (x.thresholds h).toReal (x.pos.toReal + t • x.vel.toReal) x.vel.toReal
 
+/-- On valid input `evalRats` never errors: it returns the computable detector's answer. -/
 theorem evalRats_valid_eq (x : EvalInput) (h : x.Valid) :
     evalRats x = .ok (wcvTaumodDetectQ (x.thresholds h) x.B x.T x.pos x.vel) := by
   obtain ⟨hB, hT, h1, h2, h3, h4⟩ := h
   simp [evalRats, EvalInput.thresholds, hB, hT, h1, h2, h3, h4]
-
-/-- On valid input `evalRats` never errors. -/
-theorem evalRats_ok_of_valid (x : EvalInput) (h : x.Valid) :
-    evalRats x = .ok (wcvTaumodDetectQ (x.thresholds h) x.B x.T x.pos x.vel) :=
-  evalRats_valid_eq x h
 
 theorem evalRats_ok_valid (x : EvalInput) (b : Bool) (h : evalRats x = .ok b) : x.Valid := by
   unfold evalRats at h

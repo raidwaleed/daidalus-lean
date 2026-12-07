@@ -17,3 +17,6 @@ for bad in \
   fi
 done
 echo "daidalus_eval rejects out-of-domain lookahead windows."
+
+# The mapped-result list, README table, SOURCE_MAP and stated counts must agree.
+python3 scripts/check_docs.py
