@@ -7,6 +7,8 @@ public import Daidalus.HorizontalInterval
 public import Daidalus.HorizontalTCPA0
 public import Daidalus.HorizontalShift
 public import Daidalus.HorizontalTaumod
+public import Daidalus.TcasTau
+public import Daidalus.TcasRA2D
 public import Daidalus.HorizontalTep
 public import Daidalus.HorizontalTau
 public import Daidalus.WellClear
